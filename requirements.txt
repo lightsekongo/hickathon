@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn>=1.4
+lightgbm
+xgboost
+matplotlib
+seaborn
+jupyter
+# Selon le sujet (décommenter si besoin) :
+# shap                    # explications locales des prédictions
+# fairlearn               # métriques d'équité avancées
+# sentence-transformers   # embeddings de texte (cours 4)
+# codecarbon              # mesure de la consommation d'énergie (sobriété)

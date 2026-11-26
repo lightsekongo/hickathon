@@ -1,0 +1,26 @@
+# Données : jamais sur GitHub (volumineuses, parfois confidentielles). Chacun les garde en local.
+data/*
+!data/.gitkeep
+
+# Sorties générées (prédictions, soumissions). Le journal d'expériences, lui, est partagé.
+outputs/*
+!outputs/experiments.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets et réglages personnels
+.env
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Instructions Claude personnelles
+CLAUDE.md

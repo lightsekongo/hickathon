@@ -1,0 +1,77 @@
+# Modèle de dépôt — Hi!ckathon 2026
+
+Base générique pour une compétition de prédiction sur données tabulaires (classification ou régression).
+Elle applique les règles de la fiche récap : plis communs, pipeline sans fuite, journal d'expériences,
+ensemble sur prédictions hors pli, explicabilité et équité.
+
+## Structure
+
+```
+data/                 les données (jamais envoyées sur GitHub)
+src/config.py         LE fichier à remplir au lancement (cible, tâche, métrique, plis)
+src/eda.py            état des lieux des données
+src/make_folds.py     colonne de plis commune à toute l'équipe
+src/metric.py         la métrique officielle
+src/features.py       création de variables + préparation automatique selon le modèle
+src/models.py         catalogue des modèles
+src/train.py          validation croisée, journal, soumission
+src/ensemble.py       combinaison des modèles (hill climbing)
+src/explain.py        importance des variables et équité par groupe
+outputs/              prédictions, soumissions, graphiques, experiments.csv
+CLAUDE.md             consignes pour Claude Code (à compléter avec le sujet)
+```
+
+## Installation (une fois)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Le jour J, dans l'ordre
+
+1. Copier les fichiers du jury dans `data/`.
+2. Remplir `src/config.py` : fichiers, `TARGET`, `ID_COL`, `TASK`, `METRIC`, `FOLD_STRATEGY`, `DROP_COLS`.
+   Vérifier que la métrique dans `src/metric.py` est calculée comme le jury l'annonce.
+3. `python src/eda.py` : lire le rapport, compléter `DROP_COLS` (identifiants, fuites).
+4. `python src/make_folds.py` : **une seule fois**, par l'intégrateur. Partager `data/train_folds.csv` à l'équipe.
+5. Références : `python src/train.py --model logreg --note "référence"` puis `rf`, `lgbm`.
+6. Itérer : ajouter des variables dans `add_features()` (src/features.py), relancer `train.py`,
+   garder seulement ce qui améliore `cv_moyenne` dans `outputs/experiments.csv`.
+7. Combiner : `python src/ensemble.py`.
+8. Version finale : `python src/train.py --model lgbm --seeds 42 43 44 45 46 --full --note "final"`.
+9. Adapter `write_submission()` dans `src/train.py` au fichier d'exemple du jury et vérifier le format.
+10. Pour le pitch : `python src/explain.py importance --model lgbm` (graphique PNG) et
+    `python src/explain.py fairness --run <run_id> --group <colonne>`.
+
+## Options de train.py
+
+| Option | Effet |
+|---|---|
+| `--model NOM` | logreg/ridge, rf, hgb, lgbm, xgb |
+| `--note "..."` | ce qui change, écrit dans le journal |
+| `--author prénom` | qui a lancé l'essai |
+| `--seeds 1 2 3` | moyenne sur plusieurs graines (plus stable) |
+| `--full` | soumission réentraînée sur 100 % du train |
+| `--train-score` | affiche aussi le score train : un grand écart avec la validation = surapprentissage |
+| `--verbose` | affiche le type détecté de chaque colonne |
+
+## Ce que la préparation automatique fait
+
+| Colonne | Modèles linéaires (`logreg`, `ridge`) | Modèles d'arbres (`rf`, `hgb`, `lgbm`, `xgb`) |
+|---|---|---|
+| continue | médiane + indicatrice, Yeo-Johnson si asymétrique, standardisation | médiane + indicatrice |
+| binaire | mode + indicatrice | médiane + indicatrice |
+| catégorielle, peu de modalités | modalité « Manquant », one-hot, modalités rares regroupées | modalité « Manquant », codage ordinal |
+| catégorielle, beaucoup de modalités | target encoding hors pli et lissé | target encoding hors pli et lissé |
+
+Tout est ajusté sur les plis d'entraînement seulement, à l'intérieur du pipeline.
+
+## Travail en équipe
+
+- Une branche Git par personne ; l'intégrateur fusionne.
+- `outputs/experiments.csv` est le seul fichier de sortie versionné : faire `git pull` avant de lancer un essai
+  pour éviter les conflits, ou tenir le journal dans un tableur partagé.
+- Pour combiner les modèles de plusieurs personnes, partager les fichiers de `outputs/oof/` et `outputs/test/`
+  (ils ne sont valables que si tout le monde a utilisé la même colonne de plis).
