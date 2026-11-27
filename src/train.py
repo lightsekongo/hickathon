@@ -35,9 +35,11 @@ from models import available_models, get_model
 
 def load_data():
     if not config.FOLDS_FILE.exists():
-        raise SystemExit("Plis introuvables : lance d'abord  python src/make_folds.py")
-    train = add_features(pd.read_csv(config.FOLDS_FILE))
-    test = add_features(pd.read_csv(config.TEST_FILE)) if config.TEST_FILE.exists() else None
+        raise SystemExit("Données préparées introuvables : lance d'abord  python src/prepare_data.py")
+    read = lambda p: pd.read_parquet(p) if str(p).endswith(".parquet") else pd.read_csv(p)
+    train = add_features(read(config.FOLDS_FILE))
+    test_path = getattr(config, "TEST_PARQUET", config.TEST_FILE)
+    test = add_features(read(test_path)) if test_path.exists() else None
     return train, test
 
 

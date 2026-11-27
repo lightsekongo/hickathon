@@ -4,6 +4,8 @@ scikit-learn>=1.4
 lightgbm
 xgboost
 matplotlib
+pyarrow
+openpyxl
 seaborn
 jupyter
 # Selon le sujet (décommenter si besoin) :

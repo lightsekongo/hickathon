@@ -39,7 +39,7 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
 # 2. Repérage des types de colonnes
 # ---------------------------------------------------------------------------
 def feature_columns(df: pd.DataFrame) -> list:
-    excluded = {config.TARGET, "fold", *config.DROP_COLS}
+    excluded = {config.TARGET, *getattr(config, "TARGETS", []), "fold", *config.DROP_COLS}
     if config.ID_COL:
         excluded.add(config.ID_COL)
     return [c for c in df.columns if c not in excluded]

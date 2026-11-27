@@ -4,6 +4,23 @@ Base générique pour une compétition de prédiction sur données tabulaires (c
 Elle applique les règles de la fiche récap : plis communs, pipeline sans fuite, journal d'expériences,
 ensemble sur prédictions hors pli, explicabilité et équité.
 
+## Hi!ckathon 2026 : prédiction de la valence et de l'arousal (démarrage rapide)
+
+Mettre dans `data/` : `x_train_final.csv`, `x_test_final.csv`, `y_test_zero.csv`,
+`Features_dictionary_EN_FR.xlsx`, et `y_train.csv` dès qu'il est disponible.
+
+```powershell
+pip install pyarrow openpyxl lightgbm
+python src/prepare_data.py                       # Parquet + plis groupés par texte + folds.csv
+python src/baseline_submission.py                # soumission de secours (lexique NRC)
+python src/prepare_data.py --only-y              # quand y_train.csv arrive
+python src/family_experiment.py --sample 50000   # personne 1 : familles de variables
+python src/family_experiment.py --sample 200000 --ablation --weights
+```
+
+`data/folds.csv` (id -> fold) est le découpage commun : l'envoyer à toute l'équipe, et ne
+jamais le régénérer pendant le week-end.
+
 ## Structure
 
 ```
