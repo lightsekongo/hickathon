@@ -46,6 +46,10 @@ les lexiques.
 | Dossier | Contenu |
 |---|---|
 | [`experiments/lexicon_student/`](experiments/lexicon_student/README.md) | EDA du signal lexical sur les données complètes + modèle « élève » à supervision faible (Iliane) |
+| [`experiments/arousal_signals/`](experiments/arousal_signals/README.md) | 5 signaux d'arousal fondés sur la littérature (intensité en V, rhétorique, pic-fin, axe émotion/raison) + mélanges (Iliane) |
+| [`experiments/valence_views/`](experiments/valence_views/README.md) | valence multi-vues : lexique, élève, axe appris sur le corpus (Iliane) |
+| [`experiments/blend/`](experiments/blend/README.md) | mélange avec les fichiers dont le score est connu, sans soumission (Iliane) |
+| [`docs/STATE_OF_THE_ART.md`](docs/STATE_OF_THE_ART.md) | état de l'art (37 références) et méthode proposée |
 | [`docs/VALIDATION.md`](docs/VALIDATION.md) | structure train/test, doublons, plis partagés (étude de la personne 5) |
 
 ## Structure

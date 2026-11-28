@@ -1,0 +1,6 @@
+,A1_vshape,A2_magnitude,A3_rhetoric,A4_peak_end,A5_emotion_axis
+A1_vshape,1.0,0.186,0.105,-0.16,0.03
+A2_magnitude,0.186,1.0,0.102,0.428,0.226
+A3_rhetoric,0.105,0.102,1.0,-0.086,0.381
+A4_peak_end,-0.16,0.428,-0.086,1.0,0.207
+A5_emotion_axis,0.03,0.226,0.381,0.207,1.0
