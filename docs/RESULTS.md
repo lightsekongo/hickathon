@@ -13,7 +13,7 @@ submission and every derivation is `docs/MODEL_LOG.md`, the literature behind ea
 | our composite + hybrid (`arousal_hybrid_plus_ours.csv`) | | 0.52 |
 | shrunk blend (`arousal_blend_w025.csv`) | | 0.57 |
 | lexicon + student, solved blend (`valence_combo1.csv`) | **0.48** | |
-| + length correction (`arousal_ortho1.csv`) | | 0.587 expected |
+| + length correction (`arousal_ortho1.csv`) | | **0.59** (predicted 0.587) |
 
 ## Current best files
 

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heating up: the tone of parliament, measured</title>
+<style>
+.viz-root{color-scheme:light;
+  --paper:#fdfdfc;--ink:#1d2530;--ink-2:#4b5563;--ink-3:#8b93a0;--hair:#dfe3e8;--soft:#f1f3f5;
+  --cold:#2166ac;--hot:#b2182b;--mid:#eeeeee;--line:#1d2530;--band:rgba(29,37,48,.10);--flag:#b2182b}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+  --paper:#15181d;--ink:#e8eaed;--ink-2:#b4bac3;--ink-3:#7d8590;--hair:#2c323a;--soft:#1e2329;
+  --cold:#4393c3;--hot:#e0604f;--mid:#3a3f46;--line:#e8eaed;--band:rgba(232,234,237,.12);--flag:#ef6b5b}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--paper:#15181d;--ink:#e8eaed;--ink-2:#b4bac3;--ink-3:#7d8590;--hair:#2c323a;--soft:#1e2329;--cold:#4393c3;--hot:#e0604f;--mid:#3a3f46;--line:#e8eaed;--band:rgba(232,234,237,.12);--flag:#ef6b5b}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{background:var(--paper);color:var(--ink);min-height:100vh;
+  font:18px/1.62 Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,serif}
+.sans{font-family:"Avenir Next","Avenir","Segoe UI","Helvetica Neue",Arial,sans-serif}
+.col{max-width:680px;margin:0 auto;padding-left:22px;padding-right:22px}
+.wide{max-width:1080px;margin:0 auto;padding-left:22px;padding-right:22px}
+h1,h2,h3{font-family:"Avenir Next","Avenir","Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+h1{font-size:clamp(64px,13vw,150px);line-height:.86;font-weight:800;letter-spacing:-.045em;margin:0}
+h2{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin:0 0 14px}
+h3{font-size:17px;font-weight:600;margin:0 0 4px}
+p{margin:0 0 16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cold);outline-offset:2px}
+.hero{padding:56px 0 0}
+.hero .deck{font-size:22px;line-height:1.4;color:var(--ink-2);max-width:620px;margin:40px 0 0}
+.stripes{display:flex;height:min(46vh,380px);margin:38px 0 0;cursor:crosshair}
+.stripes div{flex:1 1 0;min-width:0}
+.stripes.small{height:26px;margin:0;cursor:default}
+.axisrow{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-3);margin-top:6px}
+.switch{font-size:15px;color:var(--ink-2);margin:14px 0 0}
+.switch button{font:inherit;background:none;border:0;padding:2px 0;margin:0 14px 0 0;color:var(--ink-3);cursor:pointer;border-bottom:2px solid transparent}
+.switch button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.caption{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin:12px 0 0;max-width:680px}
+.scale{display:inline-flex;align-items:center;margin-left:6px;vertical-align:middle}
+.scale span.bar{display:inline-block;width:120px;height:10px;background:linear-gradient(90deg,var(--cold),var(--mid),var(--hot))}
+.notice{font-size:15px;color:var(--ink-2);border-left:3px solid var(--flag);padding:4px 0 4px 12px;margin:26px 0 0}
+section{padding:72px 0 0}
+.lead{font-size:20px}
+.fig{margin:22px 0 0}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.axis text{fill:var(--ink-3);font-size:12px;font-family:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif}.axis line{stroke:var(--hair)}
+.zero{stroke:var(--ink-3);stroke-dasharray:2 4}
+.computed{font-size:19px;margin:16px 0 8px}
+.toggle{margin:0 0 6px}
+.topics{margin:24px 0 0}
+.topic{display:grid;grid-template-columns:190px 1fr 64px;gap:14px;align-items:center;padding:7px 0;border-top:1px solid var(--hair)}
+.topic .name{font-size:15.5px}
+.topic .val{font-size:14px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.taxis{display:grid;grid-template-columns:190px 1fr 64px;gap:14px;font-size:13px;color:var(--ink-3);margin-top:6px}
+.taxis .yrs{display:flex;justify-content:space-between}
+@media (max-width:640px){.topic,.taxis{grid-template-columns:110px 1fr 52px}.topic .name{font-size:14px}}
+.sittings{margin:20px 0 0;border-bottom:1px solid var(--hair)}
+.sit{display:grid;grid-template-columns:118px 1fr 200px;gap:16px;padding:12px 0;border-top:1px solid var(--hair);align-items:baseline}
+.sit .d{font-weight:600;white-space:nowrap}.sit .t{font-size:15px;color:var(--ink-2)}
+.sit .verdict{font-size:15px;text-align:right}
+.verdict.hotv{color:var(--flag)}.verdict.coolv{color:var(--cold)}.verdict.none{color:var(--ink-3)}
+@media (max-width:640px){.sit{grid-template-columns:1fr}.sit .verdict{text-align:left}}
+.slider{display:flex;align-items:center;gap:14px;margin:18px 0 8px;font-size:16px}
+.slider input{flex:1}
+.gauge{height:10px;background:var(--soft);margin:4px 0 12px;position:relative}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.small{font-size:14.5px;color:var(--ink-2)}
+.tiers{display:flex;height:16px;margin:4px 0 2px;gap:2px}.tiers div{height:100%}
+.tierrow{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center;margin:10px 0}
+dl.limits{margin:18px 0 0}dl.limits dt{font-weight:700;margin-top:14px}dl.limits dd{margin:2px 0 0}
+footer{padding:80px 0 70px;font-size:15px;color:var(--ink-2)}
+footer hr{border:0;border-top:1px solid var(--hair);margin:0 0 22px}
+.tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--hair);padding:7px 10px;font:13px/1.45 "Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;white-space:nowrap;display:none;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+table.data{border-collapse:collapse;font-size:14px;width:100%;margin-top:10px}table.data td,table.data th{border-bottom:1px solid var(--hair);padding:4px 6px;text-align:right}
+table.data th:first-child,table.data td:first-child{text-align:left}
+details{margin-top:18px;font-size:15px;color:var(--ink-2)}summary{cursor:pointer}
+@media (prefers-reduced-motion:no-preference){#heroStripes div{animation:fadein .9s ease-out both}@keyframes fadein{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<script>const DATA=/*__DATA__*/null;</script>
+
+<header class="hero wide">
+  <h1>Heating<br>up</h1>
+  <p class="deck">Decades of parliamentary debate, one stripe per month. Red when the chamber spoke in a more agitated register than usual, blue when it was calmer. No one labelled a single speech: we learnt to read the heat from the words alone.</p>
+  <div class="stripes" id="heroStripes" role="img" aria-label="Monthly arousal stripes"></div>
+  <div class="axisrow sans" id="heroAxis"></div>
+  <div class="switch sans" id="heroSwitch" role="group" aria-label="Chamber"></div>
+  <p class="caption sans" id="heroCaption"></p>
+  <p class="notice sans" id="previewNote" hidden></p>
+</header>
+
+<main>
+<section class="col" id="hook">
+  <h2>16 March 2023</h2>
+  <p class="lead">The government invokes article 49.3 to pass the pension reform without a vote. On the opposition benches, deputies start singing the Marseillaise. Everyone in the room felt the temperature rise. Did the words?</p>
+  <div class="toggle sans switch" id="hookSwitch" role="group" aria-label="Measure">
+    <button data-k="a" aria-pressed="true">How agitated</button><button data-k="v" aria-pressed="false">How negative</button>
+  </div>
+  <div class="fig chart" id="hookChart"></div>
+  <p class="computed" id="hookText"></p>
+  <p class="small">The page writes the sentence above from the data, not us. If the day does not stand out from the noise, it says so.</p>
+</section>
+
+<section class="col" id="topics">
+  <h2>Which subjects run hot</h2>
+  <p>Each row is a subject, each stripe a year, compared with the chamber's usual register. Read the rows of one chamber against each other: the chambers speak different languages, so their colours are not comparable.</p>
+  <div class="switch sans" id="topicSwitch" role="group" aria-label="Chamber"></div>
+  <div class="topics sans" id="topicRows"></div>
+  <div class="taxis sans"><span></span><span class="yrs" id="topicAxis"></span><span></span></div>
+  <details><summary>See the numbers</summary><div id="topicTable"></div></details>
+</section>
+
+<section class="col" id="sittings">
+  <h2>Was this sitting unusual?</h2>
+  <p>A debate on immigration or defence is rarely calm, and that says nothing about the people in the room. So each sitting is compared with how the same subjects usually sound in the same chamber. We only call it unusual when the gap is clearly larger than our uncertainty.</p>
+  <div class="switch sans" id="sitSwitch" role="group" aria-label="Chamber"></div>
+  <div class="sittings sans" id="sitList"></div>
+</section>
+
+<section class="col" id="trust">
+  <h2>How much can you trust a number?</h2>
+  <p>A five-word interjection carries almost nothing to measure. A long speech carries a lot. So every score leans on two sources: what the model learnt from similar speeches, and the speech's own words. The more emotion-bearing words, the more the speech speaks for itself.</p>
+  <div class="slider sans"><label for="nSlider">Emotion-bearing words</label><input type="range" id="nSlider" min="0" max="40" value="3"><b id="nVal"></b></div>
+  <div class="sans small" id="shrinkOut"></div>
+  <p class="small">Weight of the speech's own words: n ÷ (n + 5). Uncertainty: 1 ÷ √(1 + n/5) of what it would be with no words at all. Below three words, we say "too little to conclude" instead of showing a number.</p>
+  <h3 style="margin-top:34px">How long are the speeches?</h3>
+  <div class="sans small" id="tierRows"></div>
+  <p class="small" style="margin-top:12px">French sittings are full of short interjections, so French numbers are noisier. Short speeches count less in every average on this page.</p>
+  <p style="margin-top:30px">Against the organisers' hidden ratings, our scores reach a concordance of <b>0.48</b> for how positive a speech is and <b>0.57</b> for how agitated (1 would be perfect, 0 nothing). Good enough to read trends across hundreds of speeches. Not good enough to judge one.</p>
+</section>
+
+<section class="col" id="limits">
+  <h2>What the heat does not tell you</h2>
+  <dl class="limits">
+    <dt>Whether it is true.</dt><dd>A calm speech can be false and a furious one right. We measure the register of the words, never the accuracy of a claim.</dd>
+    <dt>What anyone felt.</dt><dd>Words can be chosen to sound angry or soothing. We read the words.</dd>
+    <dt>Who said it.</dt><dd>Speakers are not identified, and nothing here scores or ranks a person.</dd>
+    <dt>Which country is angrier.</dt><dd>Each chamber is compared with itself. The French and English words were scored with a translated lexicon, so levels do not travel across languages.</dd>
+  </dl>
+</section>
+</main>
+
+<footer class="col">
+  <hr>
+  <p><b>How it was made.</b> No training labels were provided. How positive a speech is starts from an emotion lexicon, cleaned up by an empirical-Bayes model that trusts long speeches more than short ones. How agitated it is combines markers from the research literature: the intensity of emotional words, emotive rhetoric, and an emotion-versus-reason axis learnt from the corpus. We measured every improvement against the hidden ratings with orthogonal probes, which predict a score before it is submitted, and corrected for speech length because the ratings are averages over chunks of text. Subjects come from the organisers' ten-theme dictionary. It all runs on a laptop, with no pretrained model.</p>
+  <p id="footMeta"></p>
+  <p>Hi!ckathon 2026, group 20.</p>
+</footer>
+<div class="tip" id="tip"></div>
+</div>
+
+<script>
+(function(){
+if(!DATA){document.querySelector('.deck').textContent='No data embedded: run experiments/observatory/build_data.py.';return}
+const $=s=>document.querySelector(s),tip=$('#tip'),root=document.querySelector('.viz-root');
+const CH=DATA.meta.chambers,keys=Object.keys(CH);
+const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+const fmt=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const day=d=>{const p=d.split('-');return +p[2]+' '+MONTHS[+p[1]-1].slice(0,3)+' '+p[0]};
+const month=m=>{const p=m.split('-');return MONTHS[+p[1]-1]+' '+p[0]};
+if(DATA.meta.mode.startsWith('preview')){const n=$('#previewNote');n.hidden=false;n.textContent='Preview built on a 10,000-speech sample with simple lexicon scores. The published page uses all 372,812 speeches and our best predictions.'}
+$('#footMeta').textContent=DATA.meta.n_speeches.toLocaleString('en')+' speeches. '+DATA.meta.mode.charAt(0).toUpperCase()+DATA.meta.mode.slice(1)+'.';
+
+// diverging colour: cold, neutral grey, hot; never a hue at the midpoint
+function hex(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+function mix(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'}
+function heat(x,s){if(x==null)return css('--soft');const t=Math.max(-1,Math.min(1,x/s)),c=hex(css('--cold')),m=hex(css('--mid')),h=hex(css('--hot'));return t<0?mix(m,c,-t):mix(m,h,t)}
+function scaleOf(vals){const a=vals.filter(v=>v!=null).map(Math.abs).sort((x,y)=>x-y);return a.length?Math.max(.05,a[Math.floor(a.length*.95)]):1}
+function showTip(e,h){const r=root.getBoundingClientRect();tip.innerHTML=h;tip.style.display='block';let x=e.clientX-r.left+14;if(x+tip.offsetWidth>r.width-8)x-=tip.offsetWidth+28;tip.style.left=x+'px';tip.style.top=(e.clientY-r.top+14)+'px'}
+function hideTip(){tip.style.display='none'}
+function switcher(host,cb,first){host.innerHTML='';keys.forEach(k=>{const b=document.createElement('button');b.textContent=CH[k];b.setAttribute('aria-pressed',k===first);
+  b.onclick=()=>{host.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(k)};host.appendChild(b)})}
+
+// ---------- hero stripes: one per month, grey when too few speeches ----------
+let heroCh=keys.includes('assemblee')?'assemblee':keys[0];
+function drawHero(ch){heroCh=ch;
+  const rows=DATA.monthly[ch]||[],host=$('#heroStripes');host.innerHTML='';if(!rows.length)return;
+  const all=[],idx={};rows.forEach(r=>idx[r.m]=r);
+  let [y,m]=rows[0].m.split('-').map(Number);const [ye,me]=rows[rows.length-1].m.split('-').map(Number);
+  while(y<ye||(y==ye&&m<=me)){const k=y+'-'+String(m).padStart(2,'0');all.push(idx[k]||{m:k,n:0});m++;if(m>12){m=1;y++}}
+  const MIN=20,vals=all.map(r=>r.n>=MIN?r.a:null),s=scaleOf(vals);
+  all.forEach((r,i)=>{const d=document.createElement('div');d.style.background=heat(vals[i],s);
+    d.addEventListener('mousemove',e=>showTip(e,r.n>=MIN?`<b>${month(r.m)}</b><br>${fmt(r.a)} SD vs usual (± ${(1.96*r.sa).toFixed(2)})<br>${r.n.toLocaleString('en')} speeches`:`<b>${month(r.m)}</b><br>${r.n?'only '+r.n+' speeches, not shown':'no sitting'}`));
+    d.addEventListener('mouseleave',hideTip);host.appendChild(d)});
+  const y0=+all[0].m.slice(0,4),y1=+all[all.length-1].m.slice(0,4);
+  $('#heroAxis').innerHTML=`<span>${y0}</span><span>${Math.round((y0+y1)/2)}</span><span>${y1}</span>`;
+  $('#heroCaption').innerHTML=`${CH[ch]}: ${vals.filter(v=>v!=null).length} months with at least ${MIN} speeches; grey months had fewer. Colour runs from ${fmt(-s)} to ${fmt(s)} standard deviations around the chamber's own average register. <span class="scale"><span class="bar"></span></span>`;
+}
+
+// ---------- hook ----------
+const dn=d=>Date.parse(d)/864e5;
+function ord(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+const NS='http://www.w3.org/2000/svg';function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function drawHook(k){
+  const H=DATA.hook,node=$('#hookChart');node.innerHTML='';
+  const W=680,Hh=280,m={l:44,r:8,t:22,b:30},sign=k=='v'?-1:1; // upward always means hotter: more agitated, or more negative
+  const svg=el('svg',{viewBox:`0 0 ${W} ${Hh}`,role:'img','aria-label':'Assemblée, daily, January to June 2023'},node);
+  if(!H.length){$('#hookText').textContent='The data hold no Assemblée sitting in this period.';return}
+  const pts=H.map(r=>({x:dn(r.d),y:sign*r[k],s:r['s'+k],n:r.n,d:r.d}));
+  const x0=dn('2023-01-01'),x1=dn('2023-06-30');
+  const lo=Math.min(-.5,...pts.map(p=>p.y-1.96*p.s)),hi=Math.max(.5,...pts.map(p=>p.y+1.96*p.s));
+  const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>m.t+(hi-y)/(hi-lo)*(Hh-m.t-m.b),g=el('g',{class:'axis'},svg);
+  for(let mo=0;mo<6;mo++){const t=el('text',{x:X(dn(`2023-0${mo+1}-01`)),y:Hh-8},g);t.textContent=MONTHS[mo].slice(0,3)}
+  [-1,0,1].forEach(v=>{if(v<lo||v>hi)return;el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},g);const t=el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end'},g);t.textContent=v==0?'usual':(v>0?'+1':'−1')});
+  el('line',{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),class:'zero'},svg);
+  const xm=X(dn('2023-03-16'));el('line',{x1:xm,x2:xm,y1:m.t,y2:Hh-m.b,stroke:css('--flag'),'stroke-width':1.2},svg);
+  const lab=el('text',{x:xm+6,y:m.t+10,fill:css('--flag'),'font-size':13,class:'sans'},svg);lab.textContent='49.3';
+  pts.forEach(p=>el('line',{x1:X(p.x),x2:X(p.x),y1:Y(p.y-1.96*p.s),y2:Y(p.y+1.96*p.s),stroke:css('--band'),'stroke-width':6,'stroke-linecap':'round'},svg));
+  pts.forEach(p=>{el('circle',{cx:X(p.x),cy:Y(p.y),r:4.5,fill:heat(p.y,1),stroke:css('--line'),'stroke-width':1},svg);
+    const hit=el('circle',{cx:X(p.x),cy:Y(p.y),r:11,fill:'transparent'},svg);
+    hit.addEventListener('mousemove',e=>showTip(e,`<b>${day(p.d)}</b><br>${fmt(p.y)} SD more ${k=='a'?'agitated':'negative'} than usual (± ${(1.96*p.s).toFixed(2)})<br>${p.n} speeches`));hit.addEventListener('mouseleave',hideTip)});
+  const yl=el('text',{x:m.l,y:10,fill:css('--ink-3'),'font-size':12,class:'sans'},svg);yl.textContent=k=='a'?'more agitated ↑':'more negative ↑';
+  const near=H.filter(r=>Math.abs(dn(r.d)-dn('2023-03-16'))<=3),name=k=='a'?'agitated':'negative';
+  let t;
+  if(!near.length)t='Our data hold no Assemblée sitting within three days of 16 March 2023, so we cannot say.';
+  else{const pk=near.reduce((a,b)=>sign*b[k]>sign*a[k]?b:a),v=sign*pk[k],rank=1+H.filter(r=>sign*r[k]>v).length,clear=v>1.96*pk['s'+k];
+    t=clear?`Yes. On ${day(pk.d)} the Assemblée spoke ${v.toFixed(2)} standard deviations more ${name} than usual, the ${ord(rank)} highest of the ${H.length} sitting days between January and June.`
+           :`Not clearly. The most ${name} sitting around the 49.3 (${day(pk.d)}) ranks ${ord(rank)} of ${H.length} days, but its uncertainty band reaches the usual level.`}
+  $('#hookText').textContent=t;
+}
+document.querySelectorAll('#hookSwitch button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#hookSwitch button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHook(b.dataset.k)}));
+
+// ---------- topics: small multiples of stripes, one row per subject ----------
+let topicCh=heroCh;
+function drawTopics(ch){topicCh=ch;
+  const TY=DATA.theme_year[ch]||{},TL=DATA.theme_level[ch]||{},names=Object.keys(TY).filter(t=>t!=='No listed theme'),host=$('#topicRows');
+  const years=names.flatMap(t=>TY[t].map(r=>r.y));if(!years.length){host.innerHTML='<p>Not enough speeches on the listed subjects.</p>';$('#topicAxis').innerHTML='';return}
+  const y0=Math.min(...years),y1=Math.max(...years),span=[];for(let y=y0;y<=y1;y++)span.push(y);
+  const s=scaleOf(names.flatMap(t=>TY[t].map(r=>r.a)));
+  names.sort((a,b)=>(TL[b]?.a??0)-(TL[a]?.a??0));host.innerHTML='';
+  names.forEach(t=>{const row=document.createElement('div');row.className='topic';const idx={};TY[t].forEach(r=>idx[r.y]=r);
+    row.innerHTML=`<div class="name">${t}</div><div class="stripes small"></div><div class="val" title="all years">${TL[t]?fmt(TL[t].a):''}</div>`;
+    const st=row.querySelector('.stripes');
+    span.forEach(y=>{const d=document.createElement('div'),r=idx[y];d.style.background=r?heat(r.a,s):css('--soft');
+      d.addEventListener('mousemove',e=>showTip(e,r?`<b>${t}, ${y}</b><br>${fmt(r.a)} SD vs usual (± ${(1.96*r.sa).toFixed(2)})<br>${r.n} speeches`:`<b>${t}, ${y}</b><br>fewer than 10 speeches`));d.addEventListener('mouseleave',hideTip);st.appendChild(d)});
+    host.appendChild(row)});
+  $('#topicAxis').innerHTML=`<span>${y0}</span><span>${y1}</span>`;
+  $('#topicTable').innerHTML='<table class="data"><tr><th>Subject</th><th>Speeches</th><th>More agitated (SD)</th><th>More negative (SD)</th></tr>'+
+    names.map(t=>`<tr><td>${t}</td><td>${TL[t].n.toLocaleString('en')}</td><td>${fmt(TL[t].a)} ± ${(1.96*TL[t].sa).toFixed(2)}</td><td>${fmt(-TL[t].v)} ± ${(1.96*TL[t].sv).toFixed(2)}</td></tr>`).join('')+'</table>';
+}
+
+// ---------- latest sittings ----------
+let sitCh=heroCh;
+function drawSittings(ch){sitCh=ch;
+  $('#sitList').innerHTML=(DATA.recent[ch]||[]).map(d=>{
+    const enough=d.reliable>=.5&&d.n>=5,hotA=enough&&Math.abs(d.a)>1.96*d.sa&&Math.abs(d.a)>=.15,hotV=enough&&Math.abs(d.v)>1.96*d.sv&&Math.abs(d.v)>=.15;
+    let v,c;
+    if(!enough){v=d.n<5?`Only ${d.n} speeches: too little to conclude`:'Speeches too short to conclude';c='none'}
+    else if(hotA||hotV){const p=[];if(hotA)p.push(d.a>0?'more agitated':'calmer');if(hotV)p.push(d.v<0?'more negative':'more positive');v=p.join(' and ')+' than usual for these subjects';v=v[0].toUpperCase()+v.slice(1);c=(hotA&&d.a>0)||(hotV&&d.v<0)?'hotv':'coolv'}
+    else{v='Within the usual range for these subjects';c='none'}
+    return `<div class="sit"><div class="d">${day(d.d)}</div><div class="t">${d.n} speeches${d.themes.length?', on '+d.themes.join(', ').toLowerCase():''}</div><div class="verdict ${c}">${v}</div></div>`}).join('')||'<p>No sittings in the data.</p>';
+}
+
+// ---------- trust ----------
+function drawShrink(){const n=+$('#nSlider').value,w=n/(n+5),se=1/Math.sqrt(1+n/5);$('#nVal').textContent=n;
+  const verdict=n>=10?'enough to read on its own':n>=3?'indicative: shown, but leaning on the model':'too little to conclude, no number shown';
+  $('#shrinkOut').innerHTML=`<div>Weight of the speech's own words: <b>${Math.round(w*100)}%</b></div><div class="gauge"><i style="width:${w*100}%"></i></div>`+
+    `<div>Uncertainty left: <b>${Math.round(se*100)}%</b> of the no-word level</div><div class="gauge"><i style="width:${se*100}%"></i></div><div>Verdict: <b>${verdict}</b></div>`}
+$('#nSlider').addEventListener('input',drawShrink);
+function drawTiers(){const T=[['reliable','10 or more emotion words',css('--ink')],['indicative','3 to 9',css('--ink-3')],['too short','fewer than 3',css('--hair')]];
+  $('#tierRows').innerHTML=keys.map(k=>{const r=DATA.reliability[k];return `<div class="tierrow"><div>${CH[k]}</div><div><div class="tiers">${T.map(t=>`<div style="width:${r[t[0]]*100}%;background:${t[2]}" title="${t[1]}"></div>`).join('')}</div>${T.map(t=>Math.round(r[t[0]]*100)+'% '+t[1]).join(', ')}</div></div>`}).join('')}
+
+function drawAll(){drawHero(heroCh);drawHook(document.querySelector('#hookSwitch [aria-pressed="true"]').dataset.k);drawTopics(topicCh);drawSittings(sitCh);drawShrink();drawTiers()}
+switcher($('#heroSwitch'),drawHero,heroCh);switcher($('#topicSwitch'),drawTopics,topicCh);switcher($('#sitSwitch'),drawSittings,sitCh);
+drawAll();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+})();
+</script>
+</body>
+</html>
