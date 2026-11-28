@@ -21,6 +21,33 @@ python src/family_experiment.py --sample 200000 --ablation --weights
 `data/folds.csv` (id -> fold) est le découpage commun : l'envoyer à toute l'équipe, et ne
 jamais le régénérer pendant le week-end.
 
+## État du sujet (mis à jour le 28/11)
+
+- **Non supervisé** : aucun `y_train` n'est fourni (confirmé par les organisateurs).
+- **Métrique : CCC de Lin**, un **leaderboard par cible**. Prédictions dans [0, 1].
+- **10 soumissions** par groupe.
+
+Le CCC récompense la corrélation **et** la bonne moyenne et le bon écart-type. Pour un score z,
+la meilleure prédiction est `μ + σ · z standardisé` ; le CCC vaut alors la corrélation entre z et la cible.
+
+**Échelle mesurée par sondage** (`src/probe_scale.py`, même signal NRC à trois couples (moyenne, écart-type)) :
+
+| Cible | Scores des 3 sondages | Moyenne μ | Écart-type σ | Corrélation du lexique ρ |
+|---|---|---|---|---|
+| Valence | 0,31 / 0,34 / 0,47 | 0,485 | 0,082 | 0,47 (fiable) |
+| Arousal | 0,07 / 0,08 / 0,03 | ≈ 0,52 | ≈ 0,07 | ≈ 0,1 (imprécis : μ entre 0,48 et 0,57 avec l'arrondi) |
+
+Le mélange NRC + VADER + Hu-Liu avec transfert vers le français donne aussi 0,47 sur la valence : les
+lexiques plafonnent là. La marge est surtout sur l'**arousal**, et dans des signaux d'une autre nature que
+les lexiques.
+
+## Expériences et documentation
+
+| Dossier | Contenu |
+|---|---|
+| [`experiments/lexicon_student/`](experiments/lexicon_student/README.md) | EDA du signal lexical sur les données complètes + modèle « élève » à supervision faible (Iliane) |
+| [`docs/VALIDATION.md`](docs/VALIDATION.md) | structure train/test, doublons, plis partagés (étude de la personne 5) |
+
 ## Structure
 
 ```
@@ -35,6 +62,8 @@ src/train.py          validation croisée, journal, soumission
 src/ensemble.py       combinaison des modèles (hill climbing)
 src/explain.py        importance des variables et équité par groupe
 outputs/              prédictions, soumissions, graphiques, experiments.csv
+experiments/          une expérience par dossier, autonome (son propre README)
+docs/                 notes : validation, données
 CLAUDE.md             consignes pour Claude Code (à compléter avec le sujet)
 ```
 
