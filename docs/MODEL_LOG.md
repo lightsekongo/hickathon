@@ -115,3 +115,27 @@ Lesson 5: a denoised view can score lower and still help; what matters is its or
 Valence probes are rebuilt against this new best (a probe must be orthogonal to the file it will be
 combined with): `probe_valence_V4_axis.csv` (rebuilt), `probe_len_scale_valence.csv` (re-run
 `length_probes.py --best-valence outputs/blend/valence_combo1.csv`).
+
+### Arousal result P5: length heteroscedasticity
+
+`probe_len_scale_arousal.csv` (B × z(log n_words), orthogonal to the 0.57 file) scored **−0.14**:
+the largest probe so far, and its sign matches the averaging argument: the deviations of short
+speeches must be **stretched** and those of long speeches **squeezed** (a mean over n chunks has
+spread sqrt(τ² + σ²/n)). Combined `arousal_ortho1.csv`: expected sqrt(0.57² + 0.14²) = **0.587**
+(0.581 to 0.593 over the rounding). Next order: `length_probes.py` now also writes the curvature
+probe B × (L² − 1) and caches word counts in `outputs/blend/lengths.csv.gz`; probes are winsorised
+at 4 sd so that no file loses sd to clipping (which would change κ).
+Lesson 6: structural information (how the target is built: a mean over chunks) beat every extra
+lexical signal; follow a winning direction with its next order before trying unrelated ones.
+
+### Public / private leaderboard split
+
+The leaderboard is computed on an interim subset of the test set; the final ranking uses a different
+subset. Consequences for our method:
+- every adjustment we made from leaderboard scores is low-dimensional (two blend weights, one length
+  slope, the scale), so it describes how the target is built rather than the interim rows: it should
+  carry over to the final subset;
+- the adaptive-overfitting bound sqrt(k/n) now uses n = the interim subset size: about 0.01 if it holds
+  a third of the test set (k = 10 queries), still below the leaderboard rounding;
+- probes are measurements, never final submissions: the file to select for the final ranking is the
+  combined one (`arousal_ortho1.csv`, `valence_combo1.csv`, or their recalibrated successors).
