@@ -9,15 +9,15 @@
     "fr": {
       "vocab": 10803,
       "dims": 100,
-      "emotion_seeds_found": 25,
-      "reason_seeds_found": 24,
+      "high_seeds_found": 25,
+      "low_seeds_found": 24,
       "svd_explained_variance": 0.1824188232421875
     },
     "en": {
       "vocab": 11777,
       "dims": 100,
-      "emotion_seeds_found": 23,
-      "reason_seeds_found": 24,
+      "high_seeds_found": 23,
+      "low_seeds_found": 24,
       "svd_explained_variance": 0.16030387580394745
     }
   },
@@ -25,5 +25,5 @@
     0.52,
     0.07
   ],
-  "minutes": 5.830246317386627
+  "minutes": 1.542327614625295
 }

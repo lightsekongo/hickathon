@@ -1,0 +1,14 @@
+{
+  "alpha": 1.0,
+  "alpha_scores": {
+    "0.3": 0.8198401246630667,
+    "1.0": 0.832375541304164,
+    "3.0": 0.8278477409668293,
+    "10.0": 0.805407885272187
+  },
+  "corr_student_teacher": 0.8588263583878027,
+  "team_file": "hybrid_arousal.csv",
+  "team_weight": 0.25,
+  "corr_final_vs_team": 0.5785053672811687,
+  "corr_final_vs_teacher_blend": 0.9729976532546321
+}

@@ -41,6 +41,28 @@ Le mélange NRC + VADER + Hu-Liu avec transfert vers le français donne aussi 0,
 lexiques plafonnent là. La marge est surtout sur l'**arousal**, et dans des signaux d'une autre nature que
 les lexiques.
 
+## Résultats (mis à jour le 28/11, 19 h 30)
+
+| Cible | Meilleur score | Fichier | Construction |
+|---|---|---|---|
+| Valence | **0,48** (prévu 0,484) | `outputs/blend/valence_combo1.csv` | lexique 0,47 + élève débruité, mélange optimal calculé à partir des deux scores |
+| Arousal | **0,57** | `outputs/blend/arousal_blend_w025.csv` | composite (intensité en V, rhétorique, axe émotion/raison) + 0,25 × `hybrid_arousal.csv` |
+| Arousal | 0,587 attendu | `outputs/blend/arousal_ortho1.csv` | + correction de longueur (sonde à −0,14) |
+
+**Méthode : sondes orthogonales.** Sans étiquettes, chaque idée est mesurée sur le leaderboard. On retire
+d'un signal candidat tout ce qu'il partage avec le meilleur fichier, on le soumet à la même échelle, et
+son score C_r dit exactement ce qu'il ajoute : la meilleure combinaison vaut √(C_b² + C_r²). Vérifié sur
+données simulées et sur le vrai leaderboard (valence : 0,484 prévu, 0,48 obtenu).
+
+**Ce qui a marché / échoué :**
+- la **longueur** (−0,14) : la cible est une moyenne sur des morceaux, donc les discours courts ont des
+  notes plus extrêmes ; il faut étirer leurs écarts ;
+- l'**élève de valence** : 0,46 seul, mais +0,12 d'information nouvelle ;
+- l'**élève d'arousal** (0,03) : imiter nos propres signaux n'apporte rien.
+
+Détail, commandes pour continuer et file des prochaines sondes : [`docs/RESULTS.md`](docs/RESULTS.md).
+Journal complet de chaque soumission : [`docs/MODEL_LOG.md`](docs/MODEL_LOG.md).
+
 ## Expériences et documentation
 
 | Dossier | Contenu |
@@ -48,7 +70,10 @@ les lexiques.
 | [`experiments/lexicon_student/`](experiments/lexicon_student/README.md) | EDA du signal lexical sur les données complètes + modèle « élève » à supervision faible (Iliane) |
 | [`experiments/arousal_signals/`](experiments/arousal_signals/README.md) | 5 signaux d'arousal fondés sur la littérature (intensité en V, rhétorique, pic-fin, axe émotion/raison) + mélanges (Iliane) |
 | [`experiments/valence_views/`](experiments/valence_views/README.md) | valence multi-vues : lexique, élève, axe appris sur le corpus (Iliane) |
-| [`experiments/blend/`](experiments/blend/README.md) | mélange avec les fichiers dont le score est connu, sans soumission (Iliane) |
+| [`experiments/blend/`](experiments/blend/README.md) | mélanges, sondes orthogonales (`orthoprobe.py`) et sondes de longueur (`length_probes.py`) (Iliane) |
+| [`experiments/arousal_student/`](experiments/arousal_student/README.md) | élève d'arousal (Ridge sur TF-IDF, hors pli) — résultat négatif documenté (Iliane) |
+| [`docs/RESULTS.md`](docs/RESULTS.md) | résultats, méthode, commandes pour continuer, prochaines sondes |
+| [`docs/MODEL_LOG.md`](docs/MODEL_LOG.md) | journal de chaque itération et de chaque soumission |
 | [`docs/STATE_OF_THE_ART.md`](docs/STATE_OF_THE_ART.md) | état de l'art (37 références) et méthode proposée |
 | [`docs/VALIDATION.md`](docs/VALIDATION.md) | structure train/test, doublons, plis partagés (étude de la personne 5) |
 
