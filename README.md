@@ -45,7 +45,7 @@ les lexiques.
 
 | Cible | Meilleur score | Fichier | Construction |
 |---|---|---|---|
-| Valence | **0,48** (prévu 0,484) | `outputs/blend/valence_combo1.csv` | lexique 0,47 + élève débruité, mélange optimal calculé à partir des deux scores |
+| Valence | **0,50** | `outputs/blend/valence_emobank_bet.csv` | lexique + élève débruité (0,48) + modèle entraîné de zéro sur les notes humaines d'EmoBank (discours anglais) |
 | Arousal | **0,57** | `outputs/blend/arousal_blend_w025.csv` | composite (intensité en V, rhétorique, axe émotion/raison) + 0,25 × `hybrid_arousal.csv` |
 | Arousal | **0,59** (prévu 0,587) | `outputs/blend/arousal_ortho1.csv` | + correction de longueur (sonde à −0,14) |
 

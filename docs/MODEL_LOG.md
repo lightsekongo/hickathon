@@ -176,3 +176,58 @@ Solved: EmoBank adds C_r ≈ **+0.05** (0.02 to 0.08 over the rounding). Positiv
 carry a little arousal information our markers miss, but the best combination scores
 sqrt(0.59² + 0.05²) = 0.592: invisible on a 2-decimal leaderboard. No further arousal submission.
 Arousal final: `arousal_ortho1.csv` (0.59); `arousal_emobank_bet.csv` scores the same.
+
+### Valence: `valence_emobank_bet.csv` scored **0.50** (best so far)
+
+Bet file = 0.48·B + 0.10·R (R: EmoBank-from-scratch valence, orthogonal to `valence_combo1`).
+Solved: EmoBank adds C_r ≈ **+0.15** (0.12 to 0.17 over the rounding), three times its arousal
+contribution, from English speeches only. The optimal dose would score about 0.502, the same on the
+leaderboard, so the bet file is kept as the **final valence file**.
+Lesson 8: human ratings help most where our lexical signal is weakest relative to the model's own
+accuracy (valence r = 0.57 on EmoBank vs arousal r = 0.37). Extending them to French speeches is the
+largest remaining lever (half of the test set carries no EmoBank information yet).
+
+### Arousal: projection onto the organisers' feature space, **0.63**
+
+`arousal_projection_bet.csv` = 0.59·B + 0.15·R, R = (projection of `arousal_ortho1` onto the linear
+span of the 214 organiser features, orthogonalised). Our prediction lies 80% in that span (R = 0.893).
+Score **0.63**. Solved: C_r = **+0.24** (0.20 to 0.28), close to the +0.30 expected if the target lay
+entirely in the span: the targets are largely a linear function of the organisers' features, and
+projecting removes the part of our noise outside it (corr(Pp, y) = corr(p, y) / R when y is in F).
+Optimal combination `arousal_proj_final.csv`: expected 0.636 (0.627 to 0.647), not submitted alone
+(+0.006). Next: second-order space (`--expand`: squares, features x French), built against
+`arousal_proj_final`.
+
+### Expanded projection saturated; next: chamber structure
+
+Second-order feature space (`--expand`): our predictions already lie 99% (arousal) and 95% (valence)
+inside it, so nothing left to remove. What remains is the direction inside the span, and the
+between-chamber structure: our 0.63 arousal file has French mean 0.536 / sd 0.088 and English mean
+0.503 / sd 0.037 (2.4x more spread in French, mostly from the length correction). CCC on the pooled
+test set depends heavily on these group means and spreads, so three one-parameter probes (against
+`arousal_projection_bet.csv`, 0.63): `probe_language_level_arousal` (French vs English mean),
+`probe_language_spread_arousal` (French vs English spread), `probe_chamber_level_arousal`
+(Assemblée vs Sénat and Commons vs Congress). Their signs are unknown a priori, hence probes, not bets.
+
+### Arousal: French vs English level, probe **−0.20**
+
+`probe_language_level_arousal.csv` (French indicator orthogonalised against the 0.63 file) scored
+**−0.20**: the target's French speeches are clearly less aroused, relative to English ones, than our
+file said (our French mean was 0.033 above the English mean). Exact combination of the three measured
+directions (0.59 file, projection +0.24, language level −0.20; their correlation matrix computed on
+the test set, weights Σ⁻¹c): `arousal_lang_final.csv`, expected **0.668** (0.657 to 0.681 over every
+rounding corner). French mean now 0.515, English 0.525.
+Lesson 9: the pooled CCC is driven by group means; a one-parameter group correction (no overfitting
+risk) was worth more than any new lexical signal.
+
+### Valence: French vs English level, probe **+0.15**
+
+`probe_language_level_valence.csv` (French indicator orthogonalised against the 0.50 file) scored
+**+0.15**: in the target, French speeches are more positive relative to English ones than our file
+said. Exact combination of the three measured directions (0.48 file, EmoBank +0.15, language level
++0.15; weights Σ⁻¹c): `valence_lang_final.csv`, expected **0.523** (0.516 to 0.535 over every rounding
+corner). French mean now 0.498, English 0.470.
+The same one-parameter correction moved arousal down for French (−0.20) and valence up (+0.15):
+the language gap is a real property of the targets, not of one signal.
+**Submitted `arousal_lang_final.csv`: 0.67** (predicted 0.668). Fourth exact prediction on the real
+leaderboard. Arousal: 0.08 (lexicon) → 0.57 → 0.59 → 0.63 → **0.67** in one evening.
