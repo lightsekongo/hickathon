@@ -1,0 +1,29 @@
+{
+  "lam": 0.5,
+  "vocab": 12000,
+  "dims": 100,
+  "fit_frac": 0.5,
+  "a_scale": null,
+  "valence_source": "student_lex_V",
+  "emotion_axis": {
+    "fr": {
+      "vocab": 10803,
+      "dims": 100,
+      "high_seeds_found": 25,
+      "low_seeds_found": 24,
+      "svd_explained_variance": 0.1824188232421875
+    },
+    "en": {
+      "vocab": 11777,
+      "dims": 100,
+      "high_seeds_found": 23,
+      "low_seeds_found": 24,
+      "svd_explained_variance": 0.16030387580394745
+    }
+  },
+  "scale": [
+    0.52,
+    0.07
+  ],
+  "minutes": 1.542327614625295
+}

@@ -1,0 +1,40 @@
+{
+  "train_frac": 0.05,
+  "max_features": 300000,
+  "char": false,
+  "alphas": "0.1,0.3,1,3,10",
+  "hgb_iter": 300,
+  "v_scale": null,
+  "a_scale": null,
+  "name": "student_quick.csv",
+  "V": {
+    "ridge_alpha": 1.0,
+    "ridge_alpha_scores": {
+      "0.1": 0.01944256918833171,
+      "0.3": 0.017137300826144137,
+      "1.0": 0.016349762828359128,
+      "3.0": 0.016811118765116546,
+      "10.0": 0.018397481035393303
+    },
+    "blend_ridge_weight": 0.7000000000000001,
+    "mean_weight_on_lexicon_test": 0.007754630495311218,
+    "corr_student_lexicon_test": 0.8070985113592611,
+    "corr_posterior_lexicon_test": 0.8176041315899655
+  },
+  "A": {
+    "ridge_alpha": 1.0,
+    "ridge_alpha_scores": {
+      "0.1": 0.015270586281428342,
+      "0.3": 0.013611889533166853,
+      "1.0": 0.013109895792356965,
+      "3.0": 0.013508530058366273,
+      "10.0": 0.014714627750459532
+    },
+    "blend_ridge_weight": 0.8,
+    "mean_weight_on_lexicon_test": 0.006961232248162927,
+    "corr_student_lexicon_test": 0.8281752823656819,
+    "corr_posterior_lexicon_test": 0.8339592166448353
+  },
+  "rows": 416119,
+  "minutes": 13.53013953367869
+}

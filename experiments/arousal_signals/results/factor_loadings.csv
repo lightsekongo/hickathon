@@ -1,0 +1,8 @@
+signal,loading,noise_var
+A1_vshape,-0.196,0.962
+A2_magnitude,0.45,0.792
+A3_rhetoric,-0.063,0.54
+A4_peak_end,0.888,0.204
+A6_dynamics,0.805,0.333
+A7_emphasis,0.219,0.647
+A5_emotion_axis,0.234,0.945

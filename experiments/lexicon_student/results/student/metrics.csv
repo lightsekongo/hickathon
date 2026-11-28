@@ -1,0 +1,9 @@
+target,signal,pearson_vs_lexicon_reliable,rmse_vs_lexicon_reliable
+V,cell_mean,0.2115,0.0291
+V,ridge_tfidf,0.8975,0.0132
+V,boosting_tabular,0.7741,0.0189
+V,student_blend,0.9074,0.0127
+A,cell_mean,0.2649,0.0227
+A,ridge_tfidf,0.8934,0.0106
+A,boosting_tabular,0.7168,0.0164
+A,student_blend,0.8996,0.0104

@@ -1,0 +1,32 @@
+{
+  "vocab": 12000,
+  "dims": 100,
+  "fit_frac": 0.5,
+  "v_scale": null,
+  "views": [
+    "V1_lexicon",
+    "V2_student",
+    "V4_axis"
+  ],
+  "axis": {
+    "fr": {
+      "vocab": 10803,
+      "dims": 100,
+      "high_seeds_found": 24,
+      "low_seeds_found": 21,
+      "svd_explained_variance": 0.1824188232421875
+    },
+    "en": {
+      "vocab": 11777,
+      "dims": 100,
+      "high_seeds_found": 19,
+      "low_seeds_found": 19,
+      "svd_explained_variance": 0.16030387580394745
+    }
+  },
+  "scale": [
+    0.485,
+    0.082
+  ],
+  "minutes": 4.002073633670807
+}
