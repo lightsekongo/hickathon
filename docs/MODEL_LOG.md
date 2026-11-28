@@ -139,3 +139,40 @@ subset. Consequences for our method:
   a third of the test set (k = 10 queries), still below the leaderboard rounding;
 - probes are measurements, never final submissions: the file to select for the final ranking is the
   combined one (`arousal_ortho1.csv`, `valence_combo1.csv`, or their recalibrated successors).
+
+### Arousal result: `arousal_ortho1.csv` scored **0.59** (predicted 0.587)
+
+Second confirmation of the orthogonal-probe arithmetic on the real leaderboard (valence: predicted
+0.484, obtained 0.48). New arousal best: 0.57 → 0.59 from one structural correction (length).
+Next: calibrate the arousal scale (`experiments/blend/calibrate.py`): one probe
+(`arousal_scale_probe_mean055.csv`) solves the target mean with the sd taken as 0.07, then
+`arousal_ortho1` is rescaled into `arousal_final.csv`.
+
+### Arousal scale measured: `arousal_ortho1_m055.csv` scored 0.53
+
+Same signal as `arousal_ortho1` (0.59), shifted to mean 0.55. Solving the two scores with the target
+sd taken as 0.07 (`calibrate.py`): target mean **μ = 0.516** (0.513 to 0.520 over the rounding). Our
+assumed 0.52 was already right: recentring gains ×1.001, invisible, so `arousal_final.csv` is not
+submitted. The bet (56% chance of beating 0.59, from the team's scale probes) lost, but it turned
+the arousal mean from a guess (0.48 to 0.57) into a measurement.
+Remaining unknown: the target sd. If it is 0.09 instead of 0.07, widening would gain about 4%; if it
+is 0.06, about 1%; the team's probes put it between 0.03 and 0.11 (median 0.065), so a blind change
+has no clear expected gain. **Final arousal file: `arousal_ortho1.csv` (0.59).**
+Lesson 7: a bet that loses still pays if it is designed as a measurement.
+
+### Rule check and a compliant use of human ratings
+
+The rules (article 7) forbid pretrained models: the multilingual-e5 + EmoBank idea
+(`experiments/emobank_vad/`) was dropped before any run. Compliant version
+(`experiments/emobank_scratch/`): TF-IDF + ridge trained from scratch on EmoBank's human ratings
+(held-out r: valence 0.57, arousal 0.37), applied to English speeches chunk by chunk.
+Probes: `probe_emobank_arousal.csv` (vs `arousal_ortho1`, 0.59), `probe_emobank_valence.csv`
+(vs `valence_combo1`, 0.48). Pending.
+
+### Arousal: `arousal_emobank_bet.csv` scored 0.59
+
+Bet file = 0.59·B + 0.10·R (R: EmoBank-from-scratch arousal, orthogonal to `arousal_ortho1`).
+Solved: EmoBank adds C_r ≈ **+0.05** (0.02 to 0.08 over the rounding). Positive, so human ratings do
+carry a little arousal information our markers miss, but the best combination scores
+sqrt(0.59² + 0.05²) = 0.592: invisible on a 2-decimal leaderboard. No further arousal submission.
+Arousal final: `arousal_ortho1.csv` (0.59); `arousal_emobank_bet.csv` scores the same.

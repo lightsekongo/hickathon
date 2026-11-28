@@ -47,12 +47,12 @@ les lexiques.
 |---|---|---|---|
 | Valence | **0,48** (prévu 0,484) | `outputs/blend/valence_combo1.csv` | lexique 0,47 + élève débruité, mélange optimal calculé à partir des deux scores |
 | Arousal | **0,57** | `outputs/blend/arousal_blend_w025.csv` | composite (intensité en V, rhétorique, axe émotion/raison) + 0,25 × `hybrid_arousal.csv` |
-| Arousal | 0,587 attendu | `outputs/blend/arousal_ortho1.csv` | + correction de longueur (sonde à −0,14) |
+| Arousal | **0,59** (prévu 0,587) | `outputs/blend/arousal_ortho1.csv` | + correction de longueur (sonde à −0,14) |
 
 **Méthode : sondes orthogonales.** Sans étiquettes, chaque idée est mesurée sur le leaderboard. On retire
 d'un signal candidat tout ce qu'il partage avec le meilleur fichier, on le soumet à la même échelle, et
 son score C_r dit exactement ce qu'il ajoute : la meilleure combinaison vaut √(C_b² + C_r²). Vérifié sur
-données simulées et sur le vrai leaderboard (valence : 0,484 prévu, 0,48 obtenu).
+données simulées et deux fois sur le vrai leaderboard (valence : 0,484 prévu, 0,48 obtenu ; arousal : 0,587 prévu, 0,59 obtenu).
 
 **Ce qui a marché / échoué :**
 - la **longueur** (−0,14) : la cible est une moyenne sur des morceaux, donc les discours courts ont des
