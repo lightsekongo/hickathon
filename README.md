@@ -16,6 +16,46 @@ has to be turned into a measurement.
 
 ---
 
+## The web page: *Ça chauffe*
+
+**Ça chauffe** ("it's heating up") is a thermometer for parliament, built from our predictions. It
+shows which subjects really heat up the debate and which spikes are only noise.
+
+| Section | What you can do |
+|---|---|
+| Warming stripes | See decades of tone per chamber, one stripe per month, quarter or year; colours fade to grey when a change is within its uncertainty; legislatures and elections are marked |
+| Where is it really heating up? | For each subject, the latest year against the three before: *heating up*, *within the noise* or *too few speeches* |
+| Explore a sitting | A calendar of every sitting day; open a day to see its tone from the first speech to the last, its subjects, whether it has been this hot before on the same subject, and links to the official record and video archive |
+| Same subject, two chambers | Assemblée vs Sénat, Commons vs Congress, with 95% intervals |
+| For researchers | The rules every number follows, and the aggregates as CSV |
+
+The page embeds aggregates only: no speech text and no speaker name (rules, article 7 bis).
+
+**Open it.** The page is one self-contained file, `site/index.html`: open it in any browser, no
+server needed.
+
+**Rebuild it** (a few minutes; needs `x_test_final.csv` and our two final prediction files):
+
+```bash
+D="$HOME/Desktop/"'Hi!'      # folder holding the competition files
+python -m experiments.observatory.build_data --x "$D/x_test_final.csv" \
+    --pred-valence outputs/blend/valence_final.csv --pred-arousal outputs/blend/arousal_lang_final.csv
+open site/index.html          # macOS; on Windows: start site/index.html
+```
+
+**Publish it online (GitHub Pages).** Copy the page into `docs/` and push:
+
+```bash
+cp site/index.html docs/index.html
+git add docs/index.html && git commit -m "Publish the web page" && git push
+```
+
+Then, on GitHub: *Settings → Pages → Build and deployment → Deploy from a branch*, pick the branch
+and the `/docs` folder, and save. The page appears at `https://<owner>.github.io/<repo>/` after a
+minute or two.
+
+---
+
 ## Contents
 
 1. [The challenge](#1-the-challenge)
@@ -221,14 +261,13 @@ README. Scores are public CCC; "probe" scores are the contribution of an orthogo
 | Length, measured sign | squeeze short speeches at the optimal dose | measurement | **0.53** (predicted 0.531) |
 | French human ratings ([`french_lexicon/`](experiments/french_lexicon/README.md)) | FAN applied to the original French text | Monnier & Syssau (2014) | built after the budget ran out; largely new information (r = 0.16 with the organisers' NRC), **unmeasured** |
 
-### 6.3 A citizen-facing observatory
+### 6.3 A tool for citizens and researchers
 
-[`experiments/observatory/`](experiments/observatory/README.md) turns the predictions into a
-self-contained web page, "Heating up" ([`site/index.html`](site/index.html)): monthly warming stripes
-of parliamentary tone, tone by topic and chamber, and verdicts on the latest sittings. Every number
-carries its uncertainty (empirical-Bayes evidence weight, 95% bands, "too short to conclude" when a
-speech has too few emotion words), and the text under each chart is computed from the data rather
-than written in advance.
+[`experiments/observatory/`](experiments/observatory/README.md) turns the predictions into
+*Ça chauffe* ([`site/index.html`](site/index.html), described at the top of this page). Every number
+carries its uncertainty (empirical-Bayes evidence weight, 95% intervals, "too short to conclude" when
+a speech has too few emotion words), verdicts are shown only beyond the noise, and the text under
+each chart is computed from the data rather than written in advance.
 
 ## 7. Results
 
@@ -376,9 +415,15 @@ python -m experiments.validity.run --x "$HI_DATA_DIR/x_test_final.csv" \
     --fan "$HI_DATA_DIR/FAN.tsv" --emobank "$HI_DATA_DIR/emobank.csv" \
     --pred-valence outputs/blend/valence_final.csv --pred-arousal outputs/blend/arousal_lang_final.csv
 
-# web page
-python -m experiments.observatory.build_data \
+# web page (see "The web page" at the top)
+python -m experiments.observatory.build_data --x "$HI_DATA_DIR/x_test_final.csv" \
     --pred-valence outputs/blend/valence_final.csv --pred-arousal outputs/blend/arousal_lang_final.csv
+
+# live prediction on new rows (fit once, then predict)
+python -m experiments.live.train --x "$HI_DATA_DIR/x_test_final.csv" \
+    --valence outputs/blend/valence_final.csv --arousal outputs/blend/arousal_lang_final.csv \
+    --emobank "$HI_DATA_DIR/emobank.csv" --out models/live_predictor.joblib
+python predict.py --x path/to/x_live.csv --out-dir submissions
 ```
 
 FAN can be downloaded from the open Concepticon copy:
@@ -402,9 +447,12 @@ experiments/
   french_lexicon/         FAN on the original French text
   blend/                  orthogonal probes, calibration, length, projection, offline evaluator
   validity/               reliability, MTMM, U-shape, identical texts, calibration, ablation
-  observatory/            "Heating up" web page builder
+  observatory/            "Ça chauffe" web page builder
+  live/                   live predictor: distilled final model (train.py, predict.py)
 src/                      shared team code: data preparation, folds, metric, scale probing
-site/index.html           the published observatory page
+site/index.html           the web page (one self-contained file)
+predict.py                live assessment entry point
+models/                   fitted live predictor
 ```
 
 ## 14. References
