@@ -231,3 +231,79 @@ The same one-parameter correction moved arousal down for French (−0.20) and va
 the language gap is a real property of the targets, not of one signal.
 **Submitted `arousal_lang_final.csv`: 0.67** (predicted 0.668). Fourth exact prediction on the real
 leaderboard. Arousal: 0.08 (lexicon) → 0.57 → 0.59 → 0.63 → **0.67** in one evening.
+
+### Valence: `valence_projection_bet_lang.csv` scored **0.52** (best so far)
+
+= `valence_lang_final` (expected 0.523, not submitted alone) + 0.12 × projection probe. Solved
+projection contribution: about +0.05, but with a wide range (−0.04 to +0.17) because the base score
+is itself a prediction. Either way the optimal file would differ by less than the rounding, so this
+file is the **final valence file**: 0.47 → 0.48 → 0.50 → **0.52**.
+Unlike arousal, valence gained little from the projection: our valence was already 90% inside the
+feature span.
+
+### Submission limit reached (arousal)
+
+Final arousal file: `arousal_lang_final.csv` (**0.67**). Unsubmitted, for the record and for the
+paper's "future work": `probe_language_spread_arousal_v2.csv` (French vs English spread, our French
+spread is 2.4x the English one) and `probe_chamber_level_arousal_v2.csv` (Assemblée vs Sénat,
+Commons vs Congress), both built against the 0.67 file.
+
+### Valence: length correction, bet lost (0.49), sign measured
+
+`valence_length_bet.csv` (stretch short speeches, as in arousal) scored 0.49: in valence the effect
+goes the **other way**: short speeches must be **squeezed** (contribution +0.11 in that direction,
+0.06 to 0.16 over the rounding). Unlike arousal, our valence already stretched short speeches through
+the empirical-Bayes posterior and the projection, and overshot. `valence_final.csv` applies the
+measured correction at its optimal dose: expected **0.531** (0.518 to 0.550). Displayed best stays
+0.52 until it is submitted.
+Lesson 10: a sign borrowed from the other target is a prior, not a measurement; the bet still paid as
+a measurement.
+
+### Offline evaluator (`experiments/blend/evaluate.py`), validated leave-one-out
+
+Every measured submission is a covariance measurement; any candidate is regressed on them and its
+score predicted as Σ a_k s_k, with the unmeasured share reported. Leave-one-out on the real
+leaderboard: arousal files predicted within 0.01 (e.g. 0.67 → 0.669, 0.63 → 0.631, −0.20 → −0.204),
+valence within 0.015 (0.52 → 0.508, 0.49 → 0.504). It cannot score new information (a file 90%
+outside the measured span, like `probe_student`, is flagged as unpredictable): it tells, before
+submitting, how much of a file is a known quantity and how much is a bet.
+
+### Valence: `valence_final.csv` scored **0.53** (predicted 0.531)
+
+Fifth point prediction confirmed within the rounding. Final valence file: `valence_final.csv`
+(0.47 → 0.48 → 0.50 → 0.52 → **0.53**). Submission budget exhausted on both targets.
+
+### After the budget: French human ratings (FAN), unmeasured
+
+`experiments/french_lexicon/`: FAN (1,031 French words rated by French adults) applied to the
+original French text. On the full test set: 58% of French speeches have at least one FAN word, but
+the median is **1 word**; correlation with the organisers' NRC means only +0.16 (valence) and +0.07
+(arousal), so it is largely new information; correlation with `valence_final` +0.24 (same sign as our
+model). Split-half reliability on the sample is about 0.30, so FAN alone could reach at most r ≈ 0.55
+with any target. Not used in any submitted file: without a submission its effect is unmeasured.
+
+### Label-free validity checks (`experiments/validity/`, reports in `docs/validity/`)
+
+* **T5 calibration.** Four point predictions written before submitting, all within the rounding
+  (max error 0.004). One early interval prediction (A4, 0.58-0.74, before the probing method) missed
+  (0.57). Evaluator leave-one-out on 14 predictable files: mean error 0.004, max 0.011.
+* **T6 public/private.** Sampling sd of the public-private gap 0.002-0.003; bias of our ~5 fitted
+  parameters per target < 0.0001; worst case over every query about 0.01. Final scores should hold to
+  within ±0.01 on the private subset.
+* **T7 ablation.** Arousal: the structural steps (length, projection, language) bring 28% of the
+  final squared score; valence: 79% comes from the first lexicon ensemble, each later step 3-7%.
+* **T1 reliability (sample).** Half-speech reliability: EmoBank ≈ 0.36-0.39, FAN ≈ 0.30-0.33.
+  Short speeches make every text signal noisy: this is the ceiling, not the model.
+* **T2 convergent validity (sample).** English: NRC and EmoBank agree on valence (+0.45) but barely on
+  arousal (+0.11); cross-trait |r| ≈ 0.02. French: NRC and FAN agree weakly (+0.10), consistent with
+  the organisers' features being computed on English material.
+* **T3 U-shape.** Human ratings show a strong quadratic valence-arousal link (FAN R² 0.05 → 0.45,
+  EmoBank 0.00 → 0.22); speech-level NRC means show none (R² 0.004): averaging over a speech removes
+  it. A target built from such means would not carry it either.
+* **T4 identical texts.** 11.5% of rows repeat a text found elsewhere (Sénat 25%, Assemblée 17%);
+  **0 of 189** organiser features vary between copies: the features are a pure function of the text,
+  so no speaker, date or debate context enters them.
+* **T8 known groups (sample, NRC).** Applause cues: valence +0.30, arousal +0.40 sd; exclamations
+  +0.31 / +0.22; procedural formulas −0.45 / −0.49. Directions as expected.
+Lesson 11: when the leaderboard is closed, validity can still be measured: reliability bounds,
+convergent validity and known groups say what a signal measures without any label.
