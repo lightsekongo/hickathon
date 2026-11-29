@@ -418,7 +418,7 @@ one command (section 12).*
 ## 10. Rules and integrity
 
 - **No pretrained model.** Article 7 of the rules forbids them. Every model here is trained from
-  scratch with scikit-learn on public human ratings (EmoBank) or on our own pseudo-labels. An early
+  scratch with scikit-learn on public human ratings or on our own pseudo-labels. An early
   plan to use a pretrained multilingual encoder was dropped before it ran, and its code was removed.
 - **Lexicons are lookup tables**, not models: NRC VAD, VADER, Hu-Liu, FAN (used for research, as
   their licences require). The organisers confirmed on the event channel that the original NRC VAD
