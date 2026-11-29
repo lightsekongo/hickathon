@@ -46,6 +46,7 @@ THEMES_EN = {"Économie & emploi": "Economy & jobs", "Finances publiques": "Publ
 NONE = "No listed theme"
 K = 5.0
 HOOK = ("2023-01-01", "2023-06-30")
+CURVE_BINS = 10
 
 
 def compile_terms(terms: list[str]) -> re.Pattern:
@@ -115,6 +116,38 @@ def r3(x):
     return None if x is None or not np.isfinite(x) else round(float(x), 3)
 
 
+def curve(g: pd.DataFrame, col: str, bins: int = CURVE_BINS):
+    """Tone through the sitting, in transcript order (dataset row order), as evidence-weighted
+    means over equal-count bins. Only the aggregate leaves the script."""
+    k = min(bins, len(g) // 3)
+    if k < 3:
+        return None
+    parts = np.array_split(np.arange(len(g)), k)
+    w, x = g["w"].to_numpy(), g[col].to_numpy()
+    return [r3((w[i] * x[i]).sum() / max(w[i].sum(), 1e-9)) for i in parts]
+
+
+def sitting_days(d: pd.DataFrame, theme_index: dict) -> list:
+    """One compact record per sitting day: no text, no speaker, only aggregates.
+    [date, n, a, sa, v, sv, a_dev, sa_dev, v_dev, sv_dev, share_not_too_short,
+     top themes (indices), arousal curve, valence curve, {theme index: [n, a, v]}]"""
+    rows = []
+    for day, g in d.groupby("day", sort=True):
+        if len(g) < 2 or g["w"].sum() <= 0:
+            continue
+        am, as_, _ = wmean(g, "a"); vm, vs, _ = wmean(g, "v")
+        ad, sad, _ = wmean(g, "a_dev"); vd, svd, _ = wmean(g, "v_dev")
+        tc = g[g.theme != NONE].theme.value_counts()
+        per = {}
+        for th, gt in g.groupby("theme"):
+            if th != NONE and len(gt) >= 2 and gt["w"].sum() > 0:
+                per[theme_index[th]] = [int(len(gt)), r3(wmean(gt, "a")[0]), r3(wmean(gt, "v")[0])]
+        rows.append([day, int(len(g)), r3(am), r3(as_), r3(vm), r3(vs), r3(ad), r3(sad), r3(vd), r3(svd),
+                     r3((g.tier != "too short").mean()), [theme_index[t] for t in tc.index[:3]],
+                     curve(g, "a"), curve(g, "v"), per])
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--x", default=str(C.X_TEST))
@@ -135,7 +168,7 @@ def main():
         print(f"  tagged {sum(len(p) for p in parts):,} speeches", flush=True)
     df = pd.concat(parts, ignore_index=True)
     df[C.DATE] = pd.to_datetime(df[C.DATE], errors="coerce")
-    df = df.dropna(subset=[C.DATE])
+    df = df.dropna(subset=[C.DATE]).sort_values(C.ID, kind="stable").reset_index(drop=True)
     df["hits"] = np.round(np.expm1(df["nrc_hit_count_log"].fillna(0))).astype(int)
     df["w"] = df["hits"] / (df["hits"] + K)
     df["tier"] = np.select([df["hits"] >= 10, df["hits"] >= 3], ["reliable", "indicative"], "too short")
@@ -149,7 +182,7 @@ def main():
         pv, pa = read_pred(args.pred_valence), read_pred(args.pred_arousal)
         df["v_raw"], df["a_raw"] = df[C.ID].map(pv), df[C.ID].map(pa)
         df = df.dropna(subset=["v_raw", "a_raw"])
-        mode = "full: our best leaderboard predictions (valence CCC 0.48, arousal 0.57+)"
+        mode = "full: our final leaderboard predictions (valence CCC 0.53, arousal 0.67)"
     df["v"], df["a"] = zwithin(df, "v_raw"), zwithin(df, "a_raw")
     # deviation from the usual tone of the speech's own theme in its own chamber
     for c in ("v", "a"):
@@ -161,7 +194,7 @@ def main():
     out = {"meta": {"mode": mode, "n_speeches": int(len(df)), "K": K,
                     "chambers": {s: CHAMBER_NAME[s] for s in CHAMBER_NAME if s in set(df.source)},
                     "themes": list(themes) + [NONE]},
-           "reliability": {}, "monthly": {}, "theme_year": {}, "theme_level": {}, "recent": {}, "hook": []}
+           "reliability": {}, "monthly": {}, "theme_year": {}, "theme_level": {}, "recent": {}, "hook": [], "days": {}}
 
     for s, d in df.groupby("source"):
         out["reliability"][s] = {t: r3((d.tier == t).mean()) for t in ("reliable", "indicative", "too short")}
@@ -194,6 +227,7 @@ def main():
             if len(days) == 15:
                 break
         out["recent"][s] = days
+        out["days"][s] = sitting_days(d, {t: i for i, t in enumerate(out["meta"]["themes"])})
     h = df[(df.source == "assemblee") & (df.day >= HOOK[0]) & (df.day <= HOOK[1])]
     for day, g in h.groupby("day"):
         if len(g) >= 3:

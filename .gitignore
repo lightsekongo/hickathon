@@ -15,12 +15,7 @@ venv/
 
 # Secrets et réglages personnels
 .env
-CLAUDE.local.md
-.claude/settings.local.json
 
 # Système
 .DS_Store
 Thumbs.db
-
-# Instructions Claude personnelles
-CLAUDE.md
