@@ -147,11 +147,11 @@ a.dl{display:inline-block;margin:18px 14px 0 0;padding:8px 13px;border:1.5px sol
 <div class="viz-root">
 <script>const DATA=/*__DATA__*/null;</script>
 
-<nav class="top sans" aria-label="Sections"><div class="wide"><b>🔥 Ça chauffe</b><a href="#radar">Where is it heating up?</a><a href="#explore">Explore a sitting</a><a href="#compare">Compare</a><a href="#topics">Subjects</a><a href="#hook">16 March 2023</a><a href="#trust">Trust</a><a href="#research">For researchers</a></div></nav>
+<nav class="top sans" aria-label="Sections"><div class="wide"><b>🔥 Ça chauffe</b><a href="#majority">After 2022</a><a href="#radar">Where is it heating up?</a><a href="#explore">Explore a sitting</a><a href="#compare">Compare</a><a href="#topics">Subjects</a><a href="#hook">16 March 2023</a><a href="#trust">Trust</a><a href="#research">For researchers</a></div></nav>
 <header class="hero wide">
   <h1 class="brand">Ça chauffe</h1>
   <p class="promise"><svg class="flame" viewBox="0 0 64 88" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b2182b"/><stop offset=".55" stop-color="#e0604f"/><stop offset="1" stop-color="#f4a582"/></linearGradient></defs><path d="M32 2C36 20 52 28 54 50c2 20-10 34-22 34S8 72 10 52c1-12 8-18 12-26 2 8 5 12 9 13-2-14 0-25 1-37z" fill="url(#fl)"/><path d="M32 46c4 8 12 12 11 22-1 8-6 12-11 12s-11-4-11-12c0-6 4-9 6-14 1 4 3 6 5 6-1-5-1-9 0-14z" fill="#fdd9c4" opacity=".85"/></svg>How much is it heating up? A thermometer for parliament: which subjects really heat up the debate, and which spikes are only noise.</p>
-  <p class="deck">372,812 speeches from four chambers, 1988 to 2026. Each stripe is a period: red when the chamber spoke in a more agitated register than usual, blue when it was calmer. No one labelled a single speech: we learnt to read the heat from the words, and we say when there are too few words to tell.</p>
+  <p class="deck"><span id="deckCount">372,809 speeches from four chambers, 1988 to 2026</span>. Each stripe is a period: red when the chamber spoke in a more agitated register than usual, blue when it was calmer. No one labelled a single speech: we learnt to read the heat from the words, and we say when there are too few words to tell.</p>
   <canvas class="stripecanvas" id="heroCanvas" role="img" aria-label="Arousal stripes over time"></canvas>
   <div class="axisrow sans" id="heroAxis"></div>
   <div class="switch sans" id="heroSwitch" role="group" aria-label="Chamber"></div>
@@ -161,6 +161,17 @@ a.dl{display:inline-block;margin:18px 14px 0 0;padding:8px 13px;border:1.5px sol
 </header>
 
 <main>
+<section class="wide" id="majority">
+  <div class="col" style="padding:0;margin:0;max-width:680px">
+  <h2>Did the Assemblée heat up when it lost its majority?</h2>
+  <p>In June 2022 the Assemblée nationale lost its absolute majority; the Sénat did not. Both chambers speak the same language, debate the same laws and react to the same news, so the Sénat is a natural control. Each point is the gap between the two chambers in a year, comparing them subject by subject, so a change of agenda cannot create it.</p>
+  </div>
+  <div class="switch sans" id="majK" role="group" aria-label="Measure"><button data-k="v" aria-pressed="true">How negative</button><button data-k="a" aria-pressed="false">How agitated</button></div>
+  <div class="fig chart" id="majChart"></div>
+  <p class="computed" id="majText" style="max-width:680px"></p>
+  <p class="small" id="majNote" style="max-width:680px"></p>
+</section>
+
 <section class="col" id="radar">
   <h2>Where is it really heating up?</h2>
   <p>Some subjects are always heated: a debate on immigration or defence is rarely calm, and that is not news. What matters is when a subject runs hotter than it usually does. Each row compares the latest year with the three years before, and we only say "heating up" when the change is clearly larger than our uncertainty.</p>
@@ -296,6 +307,8 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 const day=d=>{const p=d.split('-');return +p[2]+' '+MONTHS[+p[1]-1].slice(0,3)+' '+p[0]};
 const month=m=>{const p=m.split('-');return MONTHS[+p[1]-1]+' '+p[0]};
 if(DATA.meta.mode.startsWith('preview')){const n=$('#previewNote');n.hidden=false;n.textContent='Preview built on a 10,000-speech sample with simple lexicon scores. The published page uses all 372,812 speeches and our best predictions.'}
+(()=>{const ms=Object.values(DATA.monthly).flat().map(r=>+r.m.slice(0,4));const nw=['zero','one','two','three','four','five','six'];
+  if(ms.length)$('#deckCount').textContent=`${DATA.meta.n_speeches.toLocaleString('en')} speeches from ${nw[keys.length]||keys.length} chambers, ${Math.min(...ms)} to ${Math.max(...ms)}`})();
 $('#footMeta').textContent=DATA.meta.n_speeches.toLocaleString('en')+' speeches. '+DATA.meta.mode.charAt(0).toUpperCase()+DATA.meta.mode.slice(1)+'.';
 
 // diverging colour: cold, neutral grey, hot; never a hue at the midpoint
@@ -443,7 +456,7 @@ function drawPanel(){
     ${(()=>{const vl=videoLink(ex.ch,r.d);if(!vl)return '';
       const cs=(r.ca||[r.a,r.a]).map(v=>heat(v,1.2)),bg=`linear-gradient(90deg,${cs.map((c,i)=>c+' '+Math.round(i/(cs.length-1)*100)+'%').join(',')})`;
       return `<a class="thumb" href="${vl.href}" target="_blank" rel="noopener" style="background:${bg}" aria-label="${vl.txt}: search for ${day(r.d)}"><span class="src">official archive</span><span class="play"></span><span class="cap"><b>${CH[ex.ch]}</b>${WD[dt.getUTCDay()]} ${day(r.d)} · first to last speech</span></a><p class="small" style="margin:4px 0 0">${vl.txt}: search for <b>${day(r.d)}</b> in the official archive. Colours: the tone of the sitting from start to finish.</p>`})()}
-    ${(()=>{const t=r.top&&r.top.length?r.top[0]:null;if(t==null)return '';
+    ${(()=>{const ks=Object.keys(r.per);if(!ks.length)return '';const t=+ks.reduce((a,b)=>r.per[b][0]>r.per[a][0]?b:a);
       const MINS=5,k=ex.k,score=p=>k=='a'?p[1]:-p[2],name=k=='a'?'agitated':'negative';
       const pool=(recs[ex.ch]||[]).filter(o=>o.per[t]&&o.per[t][0]>=MINS).map(o=>({o,x:score(o.per[t]),n:o.per[t][0]})).sort((x,y)=>y.x-x.x);
       const me=r.per[t],head=`<h3 style="margin-top:18px">Has it been this ${k=='a'?'hot':'grim'} before?</h3>`;
@@ -628,7 +641,46 @@ function similar(ch,r,k){const p=profile(r),lang=l=>['assemblee','senat'].includ
     const q=profile(o);let d=0;for(let i=0;i<p.th.length;i++)d+=2*(p.th[i]-q.th[i])**2;d+=(p.a-q.a)**2+(p.v-q.v)**2;for(let i=0;i<3;i++)d+=.5*(p.shape[i]-q.shape[i])**2;
     out.push({c,o,d})})}
   return out.sort((x,y)=>x.d-y.d).slice(0,k)}
-function drawAll(){drawHero(heroCh);drawRadar();drawCal();drawPanel();drawLatest();drawCmp();drawHook(document.querySelector('#hookSwitch [aria-pressed="true"]').dataset.k);drawTopics(topicCh);drawSittings(sitCh);drawShrink();drawTiers()}
+
+// ---------- task 2: Assemblée vs Sénat, subject by subject, around the 2022 loss of majority ----------
+const maj={k:'v'};
+function gapByYear(k){ // theme-matched gap: weighted mean over subjects of (Assemblée - Sénat), upward = more negative / agitated
+  const A=DATA.theme_year.assemblee||{},S=DATA.theme_year.senat||{},out={};
+  for(const t in A){if(!S[t])continue;const sy={};S[t].forEach(r=>sy[r.y]=r);
+    A[t].forEach(r=>{const q=sy[r.y];if(!q)return;const sg=k=='v'?-1:1,d=sg*(r[k]-q[k]),se2=r['s'+k]**2+q['s'+k]**2,w=Math.min(r.n,q.n);
+      const o=out[r.y]||(out[r.y]={y:r.y,sw:0,sx:0,s2:0});o.sw+=w;o.sx+=w*d;o.s2+=w*w*se2})}
+  return Object.values(out).filter(o=>o.sw>=30).map(o=>({y:o.y,g:o.sx/o.sw,se:Math.sqrt(o.s2)/o.sw,n:o.sw})).sort((a,b)=>a.y-b.y)}
+function did(rows,pre,post){const P=rows.filter(r=>r.y>=pre[0]&&r.y<=pre[1]),Q=rows.filter(r=>r.y>=post[0]&&r.y<=post[1]);if(!P.length||!Q.length)return null;
+  const m=a=>{let sw=0,sx=0,s2=0;a.forEach(r=>{const w=1/(r.se*r.se);sw+=w;sx+=w*r.g});return {x:sx/sw,se:Math.sqrt(1/sw)}};const a=m(P),b=m(Q);return {d:b.x-a.x,se:Math.sqrt(a.se**2+b.se**2)}}
+function drawMajority(){
+  const node=$('#majChart');node.innerHTML='';const rows=gapByYear(maj.k),name=maj.k=='v'?'negative':'agitated';
+  if(rows.length<6||!keys.includes('assemblee')||!keys.includes('senat')){node.innerHTML='<p class="small">Not enough years with both chambers in the data.</p>';$('#majText').textContent='';$('#majNote').textContent='';return}
+  const W=1000,H=300,m={l:46,r:12,t:20,b:30},y0=rows[0].y,y1=rows.at(-1).y;
+  const lo=Math.min(-.1,...rows.map(r=>r.g-1.96*r.se)),hi=Math.max(.1,...rows.map(r=>r.g+1.96*r.se));
+  const X=y=>m.l+(y-y0)/Math.max(1,y1-y0)*(W-m.l-m.r),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Assemblée minus Sénat, per year, subject by subject'},node),g=el('g',{class:'axis'},svg);
+  [[2007.5,2012.45,'2007–12'],[2012.45,2017.45,'2012–17'],[2017.45,2022.45,'2017–22 large majority'],[2022.45,2024.5,'no majority'],[2024.5,y1+.5,'2024–']].forEach(([a,b,l],i)=>{if(b<y0||a>y1)return;const xa=X(Math.max(a,y0-.5)),xb=X(Math.min(b,y1+.5));
+    if(i%2==0)el('rect',{x:xa,y:m.t,width:xb-xa,height:H-m.t-m.b,fill:css('--soft')},svg);const t=el('text',{x:(xa+xb)/2,y:m.t+12,'text-anchor':'middle','font-size':11,fill:i==3?css('--flag'):css('--ink-3'),class:'sans'},svg);t.textContent=l});
+  const step=(y1-y0)>12?2:1;for(let y=y0;y<=y1;y+=step){const t=el('text',{x:X(y),y:H-8,'text-anchor':'middle'},g);t.textContent=y}
+  [-.1,0,.1].forEach(v=>{if(v<lo||v>hi)return;el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},g);const t=el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end'},g);t.textContent=v==0?'0':(v>0?'+':'−')+Math.abs(v).toFixed(1)});
+  el('line',{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),class:'zero'},svg);
+  rows.forEach(r=>{const post=r.y>=2022&&r.y<=2024,col=post?css('--flag'):css('--cold');
+    el('line',{x1:X(r.y),x2:X(r.y),y1:Y(r.g-1.96*r.se),y2:Y(r.g+1.96*r.se),stroke:col,'stroke-width':2,opacity:.55},svg);
+    el('circle',{cx:X(r.y),cy:Y(r.g),r:5,fill:col,stroke:css('--paper'),'stroke-width':1.5},svg);
+    const hit=el('circle',{cx:X(r.y),cy:Y(r.g),r:13,fill:'transparent'},svg);
+    hit.addEventListener('mousemove',e=>showTip(e,`<b>${r.y}</b><br>Assemblée ${fmt(r.g)} SD more ${name} than the Sénat (± ${(1.96*r.se).toFixed(2)})<br>${Math.round(r.n).toLocaleString('en')} matched speeches`));hit.addEventListener('mouseleave',hideTip)});
+  const yl=el('text',{x:m.l,y:12,fill:css('--ink-3'),'font-size':12,class:'sans'},svg);yl.textContent=`Assemblée more ${name} than the Sénat ↑`;
+  const e=did(rows,[2018,2021],[2023,2024]),pl=did(rows,[2013,2016],[2018,2019]),jump=(()=>{const a=rows.find(r=>r.y===2021),b=rows.find(r=>r.y===2022);if(!a||!b)return null;
+    const prev=rows.slice(1).filter(r=>r.y<=2021).map((r,i)=>Math.abs(r.g-rows[i].g));return {j:b.g-a.g,max:prev.length?Math.max(...prev):null}})();
+  let t='';
+  if(e){const clear=Math.abs(e.d)>1.96*e.se;t=clear?`Yes. After 2022, Assemblée speeches became ${fmt(e.d)} standard deviations more ${name} than Sénat speeches on the same subjects, relative to 2018–21 (95% interval ${fmt(e.d-1.96*e.se)} to ${fmt(e.d+1.96*e.se)}).`
+      :`Not clearly. Relative to 2018–21, the Assemblée–Sénat gap moved by ${fmt(e.d)} SD after 2022, within its uncertainty (± ${(1.96*e.se).toFixed(2)}).`;
+    if(jump&&jump.max!=null)t+=` Between 2021 and 2022 the gap moved by ${fmt(jump.j)} SD in one year; the largest yearly move before that was ${jump.max.toFixed(2)}.`}
+  $('#majText').textContent=t;
+  $('#majNote').textContent=(pl?`Placebo, the 2017 change of legislature measured the same way (2018–19 vs 2013–16): ${fmt(pl.d)} SD (± ${(1.96*pl.se).toFixed(2)}). `:'')+`2022, the year of the change, is left out of both periods. Scores are our final predictions, each chamber against its own usual tone, subjects from the organisers' dictionary. This measures word choice, not feelings, and says nothing about any individual deputy.`;
+}
+document.querySelectorAll('#majK button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#majK button').forEach(x=>x.setAttribute('aria-pressed',x===b));maj.k=b.dataset.k;drawMajority()}));
+function drawAll(){drawHero(heroCh);drawMajority();drawRadar();drawCal();drawPanel();drawLatest();drawCmp();drawHook(document.querySelector('#hookSwitch [aria-pressed="true"]').dataset.k);drawTopics(topicCh);drawSittings(sitCh);drawShrink();drawTiers()}
 switcher($('#heroSwitch'),drawHero,heroCh);switcher($('#topicSwitch'),drawTopics,topicCh);switcher($('#sitSwitch'),drawSittings,sitCh);
 drawAll();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
 })();
