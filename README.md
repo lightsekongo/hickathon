@@ -1,16 +1,19 @@
 # Measuring emotion in parliament without a single label
 
+> The present code is developed during a contest called « HI!CKATHON » organized at the request of
+> HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center.
+
 **Hi!ckathon 2026, task 1, Group 20.** Predicting the valence and arousal of 372,812 parliamentary
 speeches (Assemblée nationale, Sénat, House of Commons, US Congress, 1988–2026) when no training label
 exists, the metric is Lin's concordance correlation, and pretrained models are forbidden.
 
 | Target | Public leaderboard (CCC) | Starting point | Final file |
 |---|---|---|---|
-| Arousal | **0.67** | 0.08 | `outputs/blend/arousal_lang_final.csv` |
-| Valence | **0.53** | 0.47 | `outputs/blend/valence_final.csv` |
+| Arousal | **0.69** | 0.08 | `outputs/blend/arousal_final2.csv` |
+| Valence | **0.53** | 0.47 | `outputs/blend/valence_final2.csv` |
 
-Five of our submissions came with a score written down before we sent them: four were right to the
-second decimal, one early guess was not. The point of this repository is less the two numbers than
+Seven of our submissions came with a score written down before we sent them: six were right to the
+second decimal, one early guess was not. No pretrained model was used anywhere in task 1. The point of this repository is less the two numbers than
 the way we got them: when there is nothing to train on and nothing to validate against, every claim
 has to be turned into a measurement.
 
@@ -39,7 +42,7 @@ server needed.
 ```bash
 D="$HOME/Desktop/"'Hi!'      # folder holding the competition files
 python -m experiments.observatory.build_data --x "$D/x_test_final.csv" \
-    --pred-valence outputs/blend/valence_final.csv --pred-arousal outputs/blend/arousal_lang_final.csv
+    --pred-valence outputs/blend/valence_final2.csv --pred-arousal outputs/blend/arousal_final2.csv
 open site/index.html          # macOS; on Windows: start site/index.html
 ```
 
@@ -135,6 +138,23 @@ The full review (37 references, with the reading level of each source) is in
 | How is emotion expressed in parliament? | Emotive rhetoric aimed at the gallery (Osnabrügge et al., 2021), an emotion-versus-reason axis in word space (Gennaro & Ash, 2022), lexicon-based measures of parliamentary emotion (Rheault et al., 2016). |
 | How do you learn without labels? | Weak supervision and noisy students (Ratner et al., 2017; Xie et al., 2020), empirical-Bayes shrinkage (Efron & Morris, 1975), combining correlated forecasts (Smith & Wallis, 2009). |
 | What does a leaderboard reveal? | Each query leaks information about the hidden labels (Whitehill, 2018), and adaptive use overfits at a rate of about √(k/n) (Blum & Hardt, 2015). We used the leaderboard to measure a few directions, never to reconstruct labels. |
+| How do you combine and calibrate predictors? | Optimal linear combination of correlated forecasts (Bates & Granger, 1969); calibration of a score by a monotone transform (Zadrozny & Elkan, 2002). Both assume labelled data. |
+
+**Where we go beyond it.** The literature treats a leaderboard either as a scoreboard or as an attack
+surface. We treat it as a **measurement instrument with a known transfer function**: because Lin's
+CCC factorises into a scale factor and a correlation, a file built orthogonal to the current best
+returns, in one query, the exact covariance of one chosen direction with the hidden target. Three
+consequences that we have not seen written down for the label-free setting:
+
+1. **Blind forecast combination.** The Bates–Granger weights Σ⁻¹c are computed with c measured on the
+   leaderboard and Σ computed on the test features, so the combined score is known *before* the file is
+   submitted (6 of 6 such predictions exact at two decimals).
+2. **Blind calibration.** The target's spread and the curvature of the link between our score and the
+   target are measured by two queries (a rescaled copy and the orthogonalised square of our own
+   prediction), which replaces the labelled calibration set that isotonic or Platt-type methods need.
+3. **Saturation diagnostics.** When structural probes (scale, shape, group levels and spreads,
+   cross-target transfer) all return values near zero, the remaining error is shown to be outside the
+   structure of the problem. This is what we observe for valence (section 9).
 
 ## 4. Our approach in one picture
 
@@ -156,17 +176,19 @@ flowchart LR
     subgraph structure[Structural corrections]
         LEN[Length<br/>heteroscedasticity]
         PROJ[Projection on the<br/>feature span]
-        LANG[French / English<br/>level]
+        LANG[French / English<br/>level and spread]
+        SHAPE[Target shape<br/>spread and curvature]
+        CH[Chamber<br/>levels]
     end
 
     LB{{Public leaderboard<br/>one number per query}}
-    OUT[Final files<br/>arousal 0.67<br/>valence 0.53]
+    OUT[Final files<br/>arousal 0.69<br/>valence 0.53]
 
     T --> L & S & R & E
     H --> E
     F --> PROJ
     L & S & R & E --> LB
-    LEN & PROJ & LANG --> LB
+    LEN & PROJ & LANG & SHAPE & CH --> LB
     LB -- orthogonal probes<br/>and offline evaluator --> OUT
 ```
 
@@ -228,6 +250,22 @@ would be a bet ([`experiments/blend/evaluate.py`](experiments/blend/evaluate.py)
 Leave-one-out on our own submissions: 14 predictable files, mean error 0.004, max 0.011
 (section 8).
 
+### 5.4 Blind calibration: measuring the target's shape
+
+CCC depends on the prediction's mean, spread and correlation only; the correlation itself depends on
+whether our score and the target are linearly related. Three one-parameter questions, each answered by
+one submission:
+
+| Question | Query | Answer |
+|---|---|---|
+| What is the target's spread? | the best arousal file, unchanged except stretched to sd 0.10 (from 0.070) | scores 0.67 and 0.65 at the two spreads solve for σ = **0.077** (0.073–0.080 over the rounding); the earlier assumption of 0.070 cost only 0.003 |
+| Is the link curved? | the square of our own standardised prediction, orthogonalised against it | **−0.11**: our arousal has too long an upper tail (skewness 1.7); the optimal file flattens it |
+| Do chambers differ beyond language? | a chamber contrast within each language, orthogonalised | arousal **+0.13**, valence **−0.04** |
+
+The curvature query is a first-order, label-free version of isotonic calibration: the sign and size of
+the quadratic term are exactly what a calibration curve fitted on labels would estimate first. The
+combined file applies all three at their measured dose: predicted **0.694**, obtained **0.69**.
+
 ## 6. Signals and experiments
 
 Everything we tried, including what failed. Each row links to a self-contained folder with its own
@@ -246,6 +284,10 @@ README. Scores are public CCC; "probe" scores are the contribution of an orthogo
 | Projection on the feature span ([`blend/feature_projection.py`](experiments/blend/feature_projection.py)) | least-squares projection of our prediction onto the 214 organiser features; 80% of our arousal lay in that span | if the target is built from these features, projecting removes our noise outside them | probe **+0.24** → **0.63** |
 | Second-order span | squares and French interactions | | saturated (99% already inside) |
 | French / English level | one indicator, orthogonalised | Simpson-type pooling effect | probe **−0.20**: French speeches less agitated than we said → **0.67** (predicted 0.668) |
+| Target spread (section 5.4) | best file stretched to sd 0.10 | scale probing with a strong signal | 0.65, a measurement: σ = 0.077 |
+| Curvature (section 5.4) | square of our own prediction, orthogonalised | label-free calibration | probe **−0.11**: flatten the upper tail |
+| Chamber level | Assemblée vs Sénat, Commons vs Congress, within language | pooling effect, one level down | probe **+0.13** |
+| Combined | Bates–Granger weights Σ⁻¹c, rescaled to σ = 0.077 | | **0.69** (predicted 0.694) |
 
 ### 6.2 Valence
 
@@ -259,6 +301,10 @@ README. Scores are public CCC; "probe" scores are the contribution of an orthogo
 | Projection on the feature span | 92% of our valence was already inside | | about +0.05 → **0.52** |
 | Length, sign borrowed from arousal | stretch short speeches | prior from the other target | **0.49**: wrong sign. The bet still measured the right direction (+0.11 the other way) |
 | Length, measured sign | squeeze short speeches at the optimal dose | measurement | **0.53** (predicted 0.531) |
+| Chamber level | same contrast as for arousal, rebuilt against the valence file | pooling effect | probe **−0.04**: chambers already placed right |
+| Arousal as a valence signal | our 0.69 arousal file, orthogonalised against valence | circumplex coupling (Kuppens et al., 2013) | probe **0.00**: the valence file already holds everything arousal knows |
+| French / English spread | the two languages are scored with different instruments (EmoBank exists in English only) | measurement-invariance logic | probe **+0.05** |
+| Combined | Σ⁻¹c weights | | **0.53** (predicted 0.534) |
 | French human ratings ([`french_lexicon/`](experiments/french_lexicon/README.md)) | FAN applied to the original French text | Monnier & Syssau (2014) | built after the budget ran out; largely new information (r = 0.16 with the organisers' NRC), **unmeasured** |
 
 ### 6.3 A tool for citizens and researchers
@@ -276,15 +322,15 @@ each chart is computed from the data rather than written in advance.
 | | Arousal | Valence |
 |---|---|---|
 | Lexicon baseline | 0.08 | 0.47 |
-| Final public score | **0.67** | **0.53** |
-| Share of the final squared score from structural corrections (length, projection, language) | 28% | 11% |
+| Final public score | **0.69** | **0.53** |
+| Share of the final squared score from structural corrections (length, projection, language, shape, chambers) | 32% | 12% |
 
 Orthogonal directions add in squares, so the share of each step is its share of $C^2$. Detailed
 decomposition: [`docs/validity/leaderboard_checks.md`](docs/validity/leaderboard_checks.md). Every
 submission, its rationale and its derivation: [`docs/MODEL_LOG.md`](docs/MODEL_LOG.md).
 
 The arousal gains came from understanding how the target is built (a mean over chunks, a span of
-features, two language groups), not from adding lexicons. Valence started higher and moved less:
+features, two language groups, a skewed distribution, four chambers), not from adding lexicons. Valence started higher and moved less:
 the lexicon ensemble alone accounts for 79% of the final squared score.
 
 ## 8. Is any of this real? Label-free validity checks
@@ -300,6 +346,8 @@ A leaderboard score is one number on an unknown subset. We added checks that use
 | `arousal_ortho1` | 0.587 | 0.59 |
 | `arousal_lang_final` | 0.668 | 0.67 |
 | `valence_final` | 0.531 | 0.53 |
+| `arousal_final2` | 0.694 | 0.69 |
+| `valence_final2` | 0.534 | 0.53 |
 | `arousal_blend_w025` (interval, before the probing method) | 0.58–0.74 | 0.57, a miss |
 
 <img src="docs/validity/t5_calibration.png" width="420" alt="Predicted against obtained leaderboard scores">
@@ -359,6 +407,13 @@ one command (section 12).*
    lost (0.49); designed as a measurement, it still told us the right direction.
 7. **When the leaderboard is closed, validity can still be measured.** Reliability bounds, convergent
    validity and known groups say what a signal measures without any label.
+8. **Calibrate the shape, not only the scale.** The target's spread was nearly what we assumed, but the
+   curvature of the link was not (−0.11): a skewed predictor loses correlation against a less skewed
+   target. Two queries replaced a labelled calibration set.
+9. **Know when to stop.** In valence, four structural probes returned −0.04, 0.00, +0.05 and earlier
+   corrections were already in. The remaining error is not in the structure of the problem but in
+   meaning (negation, irony, context), which no lexicon or from-scratch model on 10,000 sentences
+   captures. We stopped spending queries there.
 
 ## 10. Rules and integrity
 
@@ -366,9 +421,15 @@ one command (section 12).*
   scratch with scikit-learn on public human ratings (EmoBank) or on our own pseudo-labels. An early
   plan to use a pretrained multilingual encoder was dropped before it ran, and its code was removed.
 - **Lexicons are lookup tables**, not models: NRC VAD, VADER, Hu-Liu, FAN (used for research, as
-  their licences require).
+  their licences require). The organisers confirmed on the event channel that the original NRC VAD
+  lexicon may be downloaded and used, and that auxiliary models may be trained on the available
+  features as long as no target label is used and no target leakage is introduced.
+- **External resources, and their licences.** EmoBank (Buechel & Hahn, 2017; CC BY-SA 4.0), NRC VAD
+  (Mohammad, 2018; free for research), FAN (Monnier & Syssau, 2014; open Concepticon copy), VADER
+  (Hutto & Gilbert, 2014; MIT), Hu-Liu opinion lexicon (Hu & Liu, 2004). None contains personal data,
+  so nothing is crossed with the competition data in the sense of article 7 bis (iii).
 - **No label reconstruction.** Every probe isolates one low-dimensional direction (a blend weight, a
-  length slope, a language level). We never used the leaderboard to infer individual test scores
+  length slope, a language level, the target's spread, a curvature term). We never used the leaderboard to infer individual test scores
   (Whitehill, 2018), and the few parameters we fitted describe how the target is built rather than
   the public rows (section 8, T6).
 - **No AutoML, no paid API, no personal GPU, no scraping.** Public datasets were downloaded by hand.
@@ -381,9 +442,12 @@ one command (section 12).*
   French speeches but with a median of one word, and its effect is unmeasured. A larger French norm
   set, or a French model trained from scratch on French human ratings, is the most promising lever
   for valence.
-- **Unsubmitted probes**, built and documented for whoever continues: French-vs-English spread and
-  Assemblée-vs-Sénat level for arousal, repeated procedural formulas, stage directions (applause and
-  laughter inside the transcript measure the room, not the speaker), and the time drift of tone.
+- **Unsubmitted probes**, built and documented for whoever continues: valence curvature
+  (`probe_curvature_valence.csv`), French-vs-English spread for arousal beyond what the curvature
+  already captures, repeated procedural formulas, stage directions (applause and laughter inside the
+  transcript measure the room, not the speaker), and the time drift of tone.
+- **Valence is limited by meaning, not structure** (lesson 9). A from-scratch sequence model trained on
+  public human ratings in both languages is the natural next step within the rules.
 - **The leaderboard rounds to two decimals.** Contributions below about ±0.03 cannot be separated
   from rounding, so small effects stay unknown.
 - **The final ranking uses a different subset.** Our estimate is ±0.01 (section 8), not a guarantee.
@@ -413,11 +477,11 @@ python -m experiments.blend.evaluate --target valence --candidate outputs/blend/
 python -m experiments.validity.leaderboard --folder outputs/blend --out docs/validity
 python -m experiments.validity.run --x "$HI_DATA_DIR/x_test_final.csv" \
     --fan "$HI_DATA_DIR/FAN.tsv" --emobank "$HI_DATA_DIR/emobank.csv" \
-    --pred-valence outputs/blend/valence_final.csv --pred-arousal outputs/blend/arousal_lang_final.csv
+    --pred-valence outputs/blend/valence_final2.csv --pred-arousal outputs/blend/arousal_final2.csv
 
 # web page (see "The web page" at the top)
 python -m experiments.observatory.build_data --x "$HI_DATA_DIR/x_test_final.csv" \
-    --pred-valence outputs/blend/valence_final.csv --pred-arousal outputs/blend/arousal_lang_final.csv
+    --pred-valence outputs/blend/valence_final2.csv --pred-arousal outputs/blend/arousal_final2.csv
 
 # live prediction on new rows (fit once, then predict)
 python -m experiments.live.train --x "$HI_DATA_DIR/x_test_final.csv" \
@@ -457,6 +521,7 @@ models/                   fitted live predictor
 
 ## 14. References
 
+- Bates, J. M., & Granger, C. W. J. (1969). The combination of forecasts. *Operational Research Quarterly, 20*(4).
 - Blum, A., & Hardt, M. (2015). The Ladder: a reliable leaderboard for machine learning competitions. *ICML*.
 - Buechel, S., & Hahn, U. (2017). EmoBank: Studying the impact of annotation perspective and representation format on dimensional emotion analysis. *EACL*.
 - Campbell, D. T., & Fiske, D. W. (1959). Convergent and discriminant validation by the multitrait-multimethod matrix. *Psychological Bulletin, 56*(2).
@@ -464,6 +529,8 @@ models/                   fitted live predictor
 - Efron, B., & Morris, C. (1975). Data analysis using Stein's estimator and its generalizations. *JASA, 70*.
 - Gennaro, G., & Ash, E. (2022). Emotion and reason in political language. *The Economic Journal, 132*.
 - Hamilton, W. L., Clark, K., Leskovec, J., & Jurafsky, D. (2016). Inducing domain-specific sentiment lexicons from unlabeled corpora. *EMNLP*.
+- Hu, M., & Liu, B. (2004). Mining and summarizing customer reviews. *KDD*.
+- Hutto, C. J., & Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. *ICWSM*.
 - Kuppens, P., Tuerlinckx, F., Russell, J. A., & Barrett, L. F. (2013). The relation between valence and arousal in subjective experience. *Psychological Bulletin, 139*(4).
 - Lin, L. I. (1989). A concordance correlation coefficient to evaluate reproducibility. *Biometrics, 45*(1).
 - Mohammad, S. M. (2018). Obtaining reliable human ratings of valence, arousal, and dominance for 20,000 English words. *ACL*. (v2: arXiv:2503.23547, 2025.)
@@ -477,6 +544,7 @@ models/                   fitted live predictor
 - Whitehill, J. (2018). Climbing the Kaggle leaderboard by exploiting the log-loss oracle. *AAAI Workshops*.
 - Xie, Q., Luong, M.-T., Hovy, E., & Le, Q. V. (2020). Self-training with noisy student improves ImageNet classification. *CVPR*.
 - Yik, M., et al. (2023). On the relationship between valence and arousal in samples across the globe. *Emotion, 23*(2).
+- Zadrozny, B., & Elkan, C. (2002). Transforming classifier scores into accurate multiclass probability estimates. *KDD*.
 
 The complete list, with links and the reading level of each source, is in
 [`docs/STATE_OF_THE_ART.md`](docs/STATE_OF_THE_ART.md).

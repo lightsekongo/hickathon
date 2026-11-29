@@ -22,14 +22,19 @@ from ..lexicon_student import common as C
 from .orthoprobe import read, z
 
 # every submission made at the common scale (mean/sd of the reference file), with its score
+# (probe_scale_sd010_arousal.csv, 0.65, is left out: it is at a different scale on purpose)
 MEASURED = {
     "arousal": {"arousal_blend_w025.csv": 0.57, "probe_student.csv": 0.03, "probe_len_scale_arousal.csv": -0.14,
                 "arousal_ortho1.csv": 0.59, "arousal_emobank_bet.csv": 0.59, "arousal_projection_bet.csv": 0.63,
-                "probe_language_level_arousal.csv": -0.20, "arousal_lang_final.csv": 0.67},
+                "probe_language_level_arousal.csv": -0.20, "arousal_lang_final.csv": 0.67,
+                "probe_curvature_arousal.csv": -0.11, "probe_chamber_level_arousal_v2.csv": 0.13,
+                "arousal_final2.csv": 0.69},
     "valence": {"valence_best_047.csv": 0.47, "valence_student_direct.csv": 0.46, "valence_combo1.csv": 0.48,
                 "valence_emobank_bet.csv": 0.50, "probe_language_level_valence.csv": 0.15,
                 "valence_projection_bet_lang.csv": 0.52, "valence_length_bet.csv": 0.49,
-                "valence_final.csv": 0.53},
+                "valence_final.csv": 0.53,
+                "probe_chamber_level_valence.csv": -0.04, "probe_arousal_in_valence.csv": 0.00,
+                "probe_language_spread_valence.csv": 0.05, "valence_final2.csv": 0.53},
 }
 
 

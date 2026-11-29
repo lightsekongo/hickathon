@@ -307,3 +307,29 @@ with any target. Not used in any submitted file: without a submission its effect
   +0.31 / +0.22; procedural formulas −0.45 / −0.49. Directions as expected.
 Lesson 11: when the leaderboard is closed, validity can still be measured: reliability bounds,
 convergent validity and known groups say what a signal measures without any label.
+
+### Second day: blind calibration and chamber structure (4 arousal, 3 valence queries)
+
+**Arousal.**
+* `probe_scale_sd010_arousal.csv` (the 0.67 file stretched to sd 0.10) scored **0.65**. With 0.67 at
+  sd 0.070, the two scores solve for the target's sd: **σ = 0.077** (0.073 to 0.080 over the rounding).
+  The assumed 0.070 was nearly right: rescaling alone is worth +0.003.
+* `probe_curvature_arousal.csv` (z² of our own prediction, orthogonalised against it) scored **−0.11**:
+  our file (skewness 1.7) has too long an upper tail. A label-free first step of isotonic calibration.
+* `probe_chamber_level_arousal_v2.csv` (chamber contrast within language) scored **+0.13**.
+* `arousal_final2.csv` = Σ⁻¹c combination of the 0.67 file and both probes, rescaled to σ = 0.077:
+  predicted **0.694** (0.685 to 0.703), obtained **0.69**. Fifth exact prediction.
+
+**Valence.**
+* `probe_chamber_level_valence.csv` **−0.04**: chambers already placed right.
+* `probe_arousal_in_valence.csv` (our 0.69 arousal, orthogonalised against valence and the valence
+  curvature probe) **0.00**: no cross-target information left.
+* `probe_language_spread_valence.csv` (French vs English spread; English uses EmoBank, French does not)
+  **+0.05**.
+* `valence_final2.csv` = Σ⁻¹c combination: predicted **0.534** (0.528 to 0.540), obtained **0.53**.
+  Sixth exact prediction.
+
+Lesson 12: calibrate the shape as well as the scale; a curvature probe replaced a labelled calibration
+set. Lesson 13: four near-zero structural probes in valence say the remaining error is semantic, not
+structural; we stopped spending queries there.
+Final files: `arousal_final2.csv` (**0.69**), `valence_final2.csv` (**0.53**).
